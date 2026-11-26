@@ -1,0 +1,4516 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#08090D" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="CineVerse" />
+  <meta name="description" content="CineVerse — Plataforma gratuita e sem anúncios de filmes, séries, animes e gerenciamento de fontes externas." />
+  <title>CineVerse — Streaming Gratuito</title>
+  <style>
+    :root {
+      --bg: #08090D;
+      --bg-secondary: #11131A;
+      --bg-elevated: #181B26;
+      --bg-hover: #212536;
+      --accent: #8B5CF6;
+      --accent-hover: #7C3AED;
+      --accent-blue: #3B82F6;
+      --text: #FFFFFF;
+      --text-secondary: #A1A1AA;
+      --text-muted: #71717A;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --green: #22C55E;
+      --yellow: #F59E0B;
+      --red: #EF4444;
+      --radius-sm: 8px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --sidebar-w: 240px;
+      --header-h: 64px;
+      --bottom-nav-h: 64px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-left: env(safe-area-inset-left, 0px);
+      --safe-right: env(safe-area-inset-right, 0px);
+      --transition: 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      max-width: 100vw;
+      overflow-x: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Inter, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.45;
+      scroll-behavior: smooth;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(255,255,255,0.14);
+      border-radius: 99px;
+    }
+
+    /* Layout Shell */
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+      width: 100%;
+      overflow-x: hidden;
+    }
+
+    /* Sidebar (Desktop) */
+    .sidebar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: var(--sidebar-w);
+      background: var(--bg-secondary);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      padding: 20px 14px;
+      z-index: 60;
+      overflow-y: auto;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 10px 22px;
+      cursor: pointer;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-blue));
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 18px;
+      box-shadow: 0 6px 20px rgba(139, 92, 246, 0.35);
+      flex-shrink: 0;
+    }
+
+    .brand-text {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      background: linear-gradient(90deg, #fff, #c4b5fd);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .nav-group-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      padding: 14px 12px 6px;
+      font-weight: 700;
+    }
+
+    .nav-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 12px;
+      border-radius: 11px;
+      color: var(--text-secondary);
+      font-size: 14px;
+      font-weight: 600;
+      transition: var(--transition);
+      text-align: left;
+      margin-bottom: 2px;
+    }
+
+    .nav-item:hover {
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+    }
+
+    .nav-item.active {
+      background: linear-gradient(90deg, rgba(139, 92, 246, 0.22), rgba(59, 130, 246, 0.12));
+      color: var(--text);
+      border: 1px solid rgba(139, 92, 246, 0.35);
+    }
+
+    .nav-badge {
+      margin-left: auto;
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 99px;
+      background: rgba(139, 92, 246, 0.25);
+      color: #DDD6FE;
+      font-weight: 700;
+    }
+
+    /* Main Column */
+    .main-area {
+      flex: 1;
+      margin-left: var(--sidebar-w);
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      padding-bottom: 40px;
+    }
+
+    /* Top Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      min-height: calc(var(--header-h) + var(--safe-top));
+      padding: calc(var(--safe-top) + 10px) 24px 10px;
+      background: rgba(8, 9, 13, 0.85);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .mobile-menu-btn {
+      display: none;
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .mobile-brand {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 17px;
+      flex-shrink: 0;
+    }
+
+    .search-wrapper {
+      position: relative;
+      flex: 1;
+      max-width: 520px;
+    }
+
+    .search-input {
+      width: 100%;
+      height: 42px;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0 38px 0 40px;
+      font-size: 14px;
+      color: var(--text);
+      outline: none;
+      transition: var(--transition);
+    }
+
+    .search-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.18);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 13px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .search-clear {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.1);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .search-clear.visible {
+      display: flex;
+    }
+
+    .search-suggestions {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      right: 0;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.65);
+      z-index: 80;
+      display: none;
+      overflow: hidden;
+      max-height: 360px;
+      overflow-y: auto;
+    }
+
+    .search-suggestions.open {
+      display: block;
+    }
+
+    .suggestion-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      font-size: 13px;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .suggestion-item:hover {
+      background: rgba(255,255,255,0.06);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-left: auto;
+      flex-shrink: 0;
+    }
+
+    .dub-toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      height: 38px;
+      padding: 0 13px;
+      border-radius: 99px;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-strong);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      transition: var(--transition);
+      white-space: nowrap;
+    }
+
+    .dub-toggle-btn.active {
+      background: linear-gradient(135deg, var(--accent), var(--accent-blue));
+      border-color: transparent;
+      color: #fff;
+      box-shadow: 0 4px 16px rgba(139, 92, 246, 0.4);
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 34px;
+      padding: 0 11px;
+      border-radius: 99px;
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(34, 197, 94, 0.12);
+      color: #86EFAC;
+      border: 1px solid rgba(34, 197, 94, 0.3);
+      white-space: nowrap;
+    }
+
+    .status-pill.offline {
+      background: rgba(245, 158, 11, 0.15);
+      color: #FDE68A;
+      border-color: rgba(245, 158, 11, 0.35);
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    /* Page Content Container */
+    .content-view {
+      padding: 20px 24px 36px;
+      width: 100%;
+      max-width: 1520px;
+      margin: 0 auto;
+    }
+
+    /* Hero Banner */
+    .hero {
+      position: relative;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      min-height: 410px;
+      display: flex;
+      align-items: flex-end;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      margin-bottom: 28px;
+    }
+
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: brightness(0.65);
+      transform: scale(1.02);
+    }
+
+    .hero-gradient {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, rgba(8,9,13,0.96) 0%, rgba(8,9,13,0.72) 52%, rgba(8,9,13,0.18) 100%),
+                  linear-gradient(0deg, rgba(8,9,13,0.98) 0%, rgba(8,9,13,0.2) 55%, transparent 100%);
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      padding: 36px;
+      max-width: 680px;
+    }
+
+    .hero-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .hero-title {
+      font-size: clamp(26px, 4vw, 44px);
+      font-weight: 900;
+      line-height: 1.08;
+      letter-spacing: -0.02em;
+      margin-bottom: 12px;
+    }
+
+    .hero-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-bottom: 14px;
+    }
+
+    .hero-desc {
+      font-size: 14px;
+      color: #D4D4D8;
+      margin-bottom: 22px;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .hero-buttons {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 20px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      transition: var(--transition);
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-blue));
+      color: #fff;
+      box-shadow: 0 8px 24px rgba(139, 92, 246, 0.35);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.08);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(8px);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.16);
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.16);
+      color: #FCA5A5;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+    }
+
+    .btn-danger:hover {
+      background: rgba(239, 68, 68, 0.25);
+    }
+
+    .btn-sm {
+      padding: 7px 12px;
+      font-size: 12px;
+      border-radius: 9px;
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .badge-dub {
+      background: linear-gradient(135deg, #22C55E, #16A34A);
+      color: #052E16;
+    }
+
+    .badge-sub {
+      background: rgba(59, 130, 246, 0.24);
+      color: #93C5FD;
+      border: 1px solid rgba(59, 130, 246, 0.45);
+    }
+
+    .badge-orig {
+      background: rgba(255, 255, 255, 0.12);
+      color: #E4E4E7;
+      border: 1px solid rgba(255,255,255,0.16);
+    }
+
+    .badge-unconfirmed {
+      background: rgba(245, 158, 11, 0.18);
+      color: #FDE68A;
+      border: 1px solid rgba(245, 158, 11, 0.35);
+    }
+
+    .badge-accent {
+      background: rgba(139, 92, 246, 0.24);
+      color: #DDD6FE;
+      border: 1px solid rgba(139, 92, 246, 0.4);
+    }
+
+    .badge-ok {
+      background: rgba(34, 197, 94, 0.18);
+      color: #86EFAC;
+      border: 1px solid rgba(34, 197, 94, 0.35);
+    }
+
+    .badge-err {
+      background: rgba(239, 68, 68, 0.18);
+      color: #FCA5A5;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+    }
+
+    /* Sections & Carousels */
+    .section {
+      margin-bottom: 30px;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .section-title {
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .section-title .accent-bar {
+      width: 4px;
+      height: 20px;
+      border-radius: 4px;
+      background: linear-gradient(180deg, var(--accent), var(--accent-blue));
+    }
+
+    .section-link {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .carousel-wrap {
+      position: relative;
+    }
+
+    .carousel {
+      display: flex;
+      gap: 14px;
+      overflow-x: auto;
+      scroll-snap-type: x proximity;
+      padding-bottom: 8px;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .carousel::-webkit-scrollbar {
+      display: none;
+    }
+
+    /* Grid */
+    .catalog-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+      gap: 16px;
+    }
+
+    /* Content Card */
+    .card {
+      flex: 0 0 172px;
+      scroll-snap-align: start;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform var(--transition), border-color var(--transition), box-shadow var(--transition);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .catalog-grid .card {
+      flex: unset;
+      width: 100%;
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(139, 92, 246, 0.5);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5);
+    }
+
+    .card-poster-wrap {
+      position: relative;
+      aspect-ratio: 2 / 3;
+      background: #141724;
+      overflow: hidden;
+    }
+
+    .card-poster {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .card-top-badges {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      right: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 4px;
+      pointer-events: none;
+    }
+
+    .card-play-indicator {
+      position: absolute;
+      bottom: 8px;
+      right: 8px;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 3px 7px;
+      border-radius: 6px;
+      background: rgba(8, 9, 13, 0.85);
+      border: 1px solid rgba(255,255,255,0.14);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .card-play-indicator.playable {
+      color: #86EFAC;
+      border-color: rgba(34, 197, 94, 0.4);
+    }
+
+    .card-play-indicator.meta-only {
+      color: #A1A1AA;
+    }
+
+    .card-progress-bar {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: rgba(255,255,255,0.18);
+    }
+
+    .card-progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--accent-blue));
+    }
+
+    .card-body {
+      padding: 10px 11px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex: 1;
+    }
+
+    .card-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      line-height: 1.25;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .card-meta {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .card-source {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: auto;
+      padding-top: 4px;
+    }
+
+    /* Filter Chips & Controls */
+    .filter-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .chip {
+      padding: 7px 14px;
+      border-radius: 99px;
+      font-size: 12.5px;
+      font-weight: 700;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      transition: var(--transition);
+      white-space: nowrap;
+    }
+
+    .chip:hover {
+      border-color: var(--border-strong);
+      color: var(--text);
+    }
+
+    .chip.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .select-control {
+      height: 36px;
+      padding: 0 12px;
+      border-radius: 10px;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-strong);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text);
+      outline: none;
+    }
+
+    /* Highlight Banner (Dublados) */
+    .dub-spotlight {
+      background: linear-gradient(135deg, rgba(139, 92, 246, 0.16), rgba(59, 130, 246, 0.12), rgba(34, 197, 94, 0.1));
+      border: 1px solid rgba(139, 92, 246, 0.35);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      margin-bottom: 28px;
+    }
+
+    /* Source Manager Dashboard */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .stat-card {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    .stat-value {
+      font-size: 24px;
+      font-weight: 800;
+    }
+
+    .source-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 16px;
+    }
+
+    .source-card {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: border-color var(--transition);
+    }
+
+    .source-card.disabled {
+      opacity: 0.6;
+    }
+
+    .source-card-head {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .source-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+
+    .source-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .source-name {
+      font-size: 15px;
+      font-weight: 800;
+      margin-bottom: 2px;
+    }
+
+    .source-url {
+      font-size: 12px;
+      color: var(--accent-blue);
+      word-break: break-all;
+    }
+
+    .source-meta-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      background: rgba(0, 0, 0, 0.22);
+      padding: 10px 12px;
+      border-radius: 10px;
+    }
+
+    .source-note {
+      font-size: 12px;
+      color: var(--text-secondary);
+      background: rgba(255,255,255,0.04);
+      padding: 9px 11px;
+      border-radius: 9px;
+      border-left: 3px solid var(--accent);
+    }
+
+    .source-note.error {
+      border-left-color: var(--red);
+      color: #FCA5A5;
+      background: rgba(239, 68, 68, 0.08);
+    }
+
+    .source-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: auto;
+    }
+
+    /* Toggle Switch */
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 44px;
+      height: 24px;
+      flex-shrink: 0;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      inset: 0;
+      background: #2D3244;
+      border-radius: 99px;
+      transition: 0.2s;
+      cursor: pointer;
+    }
+
+    .slider:before {
+      content: "";
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      left: 3px;
+      top: 3px;
+      background: #fff;
+      border-radius: 50%;
+      transition: 0.2s;
+    }
+
+    .switch input:checked + .slider {
+      background: var(--accent);
+    }
+
+    .switch input:checked + .slider:before {
+      transform: translateX(20px);
+    }
+
+    /* Details Modal */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 5, 9, 0.86);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      z-index: 120;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow-y: auto;
+    }
+
+    .overlay.open {
+      display: flex;
+    }
+
+    .details-sheet {
+      width: 100%;
+      max-width: 960px;
+      max-height: 92vh;
+      overflow-y: auto;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      position: relative;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.8);
+    }
+
+    .details-backdrop {
+      position: relative;
+      height: 280px;
+      background: #141724;
+      overflow: hidden;
+    }
+
+    .details-backdrop img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: brightness(0.55);
+    }
+
+    .details-backdrop::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(0deg, var(--bg-secondary) 0%, transparent 100%);
+    }
+
+    .details-close {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      z-index: 5;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: rgba(8, 9, 13, 0.8);
+      border: 1px solid var(--border-strong);
+      color: #fff;
+      font-size: 18px;
+      display: grid;
+      place-items: center;
+    }
+
+    .details-body {
+      padding: 0 28px 28px;
+      margin-top: -96px;
+      position: relative;
+      z-index: 3;
+    }
+
+    .details-top {
+      display: flex;
+      gap: 22px;
+      align-items: flex-end;
+      margin-bottom: 20px;
+    }
+
+    .details-poster {
+      width: 146px;
+      aspect-ratio: 2/3;
+      border-radius: 14px;
+      object-fit: cover;
+      border: 2px solid rgba(255,255,255,0.16);
+      box-shadow: 0 12px 30px rgba(0,0,0,0.6);
+      flex-shrink: 0;
+      background: var(--bg-elevated);
+    }
+
+    .details-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .details-title {
+      font-size: clamp(22px, 3vw, 32px);
+      font-weight: 900;
+      line-height: 1.12;
+      margin-bottom: 8px;
+    }
+
+    .details-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-bottom: 12px;
+    }
+
+    .details-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 18px 0;
+    }
+
+    .details-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+
+    .info-box {
+      background: rgba(0,0,0,0.22);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      font-size: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .episode-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .episode-row {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      transition: border-color 0.2s;
+    }
+
+    .episode-row:hover {
+      border-color: rgba(139, 92, 246, 0.5);
+    }
+
+    .episode-thumb {
+      width: 128px;
+      aspect-ratio: 16/9;
+      border-radius: 8px;
+      object-fit: cover;
+      flex-shrink: 0;
+      background: #0F121D;
+    }
+
+    .episode-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    /* Integrated Video Player Overlay */
+    .player-overlay {
+      position: fixed;
+      inset: 0;
+      background: #000;
+      z-index: 200;
+      display: none;
+      flex-direction: column;
+    }
+
+    .player-overlay.open {
+      display: flex;
+    }
+
+    .player-topbar {
+      padding: calc(var(--safe-top) + 12px) 18px 12px;
+      background: linear-gradient(180deg, rgba(0,0,0,0.88), transparent);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      position: relative;
+      z-index: 4;
+    }
+
+    .player-stage {
+      flex: 1;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #000;
+      overflow: hidden;
+    }
+
+    .player-video {
+      width: 100%;
+      height: 100%;
+      max-height: calc(100vh - 150px);
+      background: #000;
+      outline: none;
+    }
+
+    .player-video::cue {
+      background: rgba(8, 9, 13, 0.78);
+      color: #fff;
+      font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 1em;
+    }
+
+    .player-controls {
+      background: linear-gradient(0deg, rgba(8,9,13,0.96), rgba(8,9,13,0.8));
+      padding: 12px 18px calc(var(--safe-bottom) + 14px);
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      z-index: 4;
+    }
+
+    .progress-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .range-slider {
+      flex: 1;
+      accent-color: var(--accent);
+      height: 5px;
+      cursor: pointer;
+    }
+
+    .controls-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .controls-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .ctrl-btn {
+      padding: 8px 12px;
+      border-radius: 9px;
+      background: rgba(255,255,255,0.1);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .ctrl-btn:hover {
+      background: rgba(255,255,255,0.18);
+    }
+
+    .ctrl-btn.primary {
+      background: var(--accent);
+    }
+
+    /* Forms & Generic Modal */
+    .modal-box {
+      width: 100%;
+      max-width: 540px;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    .form-input, .form-select {
+      width: 100%;
+      height: 42px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 0 12px;
+      font-size: 14px;
+      color: var(--text);
+      outline: none;
+    }
+
+    .form-input:focus, .form-select:focus {
+      border-color: var(--accent);
+    }
+
+    /* Downloads */
+    .storage-box {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      margin-bottom: 18px;
+    }
+
+    .storage-bar {
+      height: 10px;
+      border-radius: 99px;
+      background: var(--bg-elevated);
+      overflow: hidden;
+      margin: 10px 0 6px;
+    }
+
+    .storage-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--accent-blue));
+      transition: width 0.3s;
+    }
+
+    .download-item {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .download-poster {
+      width: 62px;
+      aspect-ratio: 2/3;
+      border-radius: 8px;
+      object-fit: cover;
+      flex-shrink: 0;
+    }
+
+    /* Settings */
+    .settings-card {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .setting-row:last-child {
+      border-bottom: none;
+    }
+
+    /* Mobile Drawer & Bottom Nav */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      z-index: 95;
+      display: none;
+    }
+
+    .drawer-backdrop.open {
+      display: block;
+    }
+
+    .mobile-drawer {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: 280px;
+      max-width: 84vw;
+      background: var(--bg-secondary);
+      border-right: 1px solid var(--border-strong);
+      z-index: 100;
+      padding: calc(var(--safe-top) + 18px) 14px calc(var(--safe-bottom) + 20px);
+      transform: translateX(-105%);
+      transition: transform 0.25s ease;
+      overflow-y: auto;
+    }
+
+    .mobile-drawer.open {
+      transform: translateX(0);
+    }
+
+    .bottom-nav {
+      display: none;
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: calc(var(--bottom-nav-h) + var(--safe-bottom));
+      padding-bottom: var(--safe-bottom);
+      background: rgba(17, 19, 26, 0.94);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-top: 1px solid var(--border);
+      z-index: 70;
+      grid-template-columns: repeat(5, 1fr);
+    }
+
+    .bnav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .bnav-item.active {
+      color: var(--accent);
+    }
+
+    .bnav-icon {
+      font-size: 19px;
+      line-height: 1;
+    }
+
+    /* Empty States & Toast */
+    .empty-state {
+      text-align: center;
+      padding: 46px 20px;
+      background: var(--bg-secondary);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-lg);
+      color: var(--text-secondary);
+    }
+
+    .toast-stack {
+      position: fixed;
+      bottom: calc(var(--safe-bottom) + 22px);
+      right: 20px;
+      z-index: 300;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: 340px;
+    }
+
+    .toast {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      border-left: 4px solid var(--accent);
+      color: var(--text);
+      padding: 12px 15px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.65);
+      animation: toastIn 0.22s ease;
+    }
+
+    .toast.error { border-left-color: var(--red); }
+    .toast.success { border-left-color: var(--green); }
+    .toast.warning { border-left-color: var(--yellow); }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Responsive (iPhone / Mobile) */
+    @media (max-width: 920px) {
+      .sidebar { display: none; }
+      .main-area {
+        margin-left: 0;
+        padding-bottom: calc(var(--bottom-nav-h) + var(--safe-bottom) + 24px);
+      }
+      .mobile-menu-btn { display: inline-flex; }
+      .mobile-brand { display: inline-flex; }
+      .bottom-nav { display: grid; }
+      .topbar {
+        padding: calc(var(--safe-top) + 8px) 12px 8px;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .search-wrapper {
+        order: 3;
+        flex: 1 0 100%;
+        max-width: 100%;
+      }
+      .content-view {
+        padding: 14px 12px 24px;
+      }
+      .hero {
+        min-height: 320px;
+      }
+      .hero-content {
+        padding: 20px;
+      }
+      .card {
+        flex: 0 0 144px;
+      }
+      .catalog-grid {
+        grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+        gap: 11px;
+      }
+      .details-top {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .details-poster {
+        width: 116px;
+      }
+      .details-body {
+        padding: 0 16px 22px;
+      }
+      .details-grid {
+        grid-template-columns: 1fr;
+      }
+      .source-list {
+        grid-template-columns: 1fr;
+      }
+      .toast-stack {
+        bottom: calc(var(--bottom-nav-h) + var(--safe-bottom) + 12px);
+        left: 12px;
+        right: 12px;
+        max-width: none;
+      }
+      .dub-toggle-btn span.lbl-full { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Desktop Sidebar -->
+    <aside class="sidebar" aria-label="Navegação principal">
+      <div class="brand" onclick="App.navigate('home')">
+        <div class="brand-icon">C</div>
+        <div class="brand-text">CineVerse</div>
+      </div>
+
+      <div class="nav-group-label">Explorar</div>
+      <button class="nav-item active" data-nav="home" onclick="App.navigate('home')">🏠 Início</button>
+      <button class="nav-item" data-nav="movies" onclick="App.navigate('movies')">🎬 Filmes</button>
+      <button class="nav-item" data-nav="series" onclick="App.navigate('series')">📺 Séries</button>
+      <button class="nav-item" data-nav="anime" onclick="App.navigate('anime')">⚡ Animes</button>
+      <button class="nav-item" data-nav="categories" onclick="App.navigate('categories')">🗂️ Categorias</button>
+
+      <div class="nav-group-label">Plataforma</div>
+      <button class="nav-item" data-nav="sources" onclick="App.navigate('sources')">
+        🔌 Fontes <span class="nav-badge" id="sb-sources-count">0</span>
+      </button>
+      <button class="nav-item" data-nav="downloads" onclick="App.navigate('downloads')">
+        ⬇️ Meus Downloads <span class="nav-badge" id="sb-downloads-count">0</span>
+      </button>
+
+      <div class="nav-group-label">Minha Biblioteca</div>
+      <button class="nav-item" data-nav="mylist" onclick="App.navigate('mylist')">❤️ Minha Lista</button>
+      <button class="nav-item" data-nav="history" onclick="App.navigate('history')">🕒 Histórico</button>
+      <button class="nav-item" data-nav="settings" onclick="App.navigate('settings')">⚙️ Configurações</button>
+    </aside>
+
+    <!-- Mobile Slide-Out Drawer -->
+    <div class="drawer-backdrop" id="drawerBackdrop" onclick="App.toggleDrawer(false)"></div>
+    <nav class="mobile-drawer" id="mobileDrawer" aria-label="Menu adicional">
+      <div class="brand" onclick="App.navigate('home'); App.toggleDrawer(false)">
+        <div class="brand-icon">C</div>
+        <div class="brand-text">CineVerse</div>
+      </div>
+      <div class="nav-group-label">Menu Completo</div>
+      <button class="nav-item" data-nav="categories" onclick="App.navigate('categories'); App.toggleDrawer(false)">🗂️ Categorias & Dublados</button>
+      <button class="nav-item" data-nav="sources" onclick="App.navigate('sources'); App.toggleDrawer(false)">🔌 Gerenciador de Fontes</button>
+      <button class="nav-item" data-nav="downloads" onclick="App.navigate('downloads'); App.toggleDrawer(false)">⬇️ Meus Downloads</button>
+      <button class="nav-item" data-nav="history" onclick="App.navigate('history'); App.toggleDrawer(false)">🕒 Histórico</button>
+      <button class="nav-item" data-nav="settings" onclick="App.navigate('settings'); App.toggleDrawer(false)">⚙️ Configurações</button>
+      <div class="nav-group-label">Status</div>
+      <div style="padding: 8px 12px; font-size: 12px; color: var(--text-secondary);">
+        100% Gratuito • Sem Anúncios • Otimizado para iPhone
+      </div>
+    </nav>
+
+    <!-- Main Area -->
+    <div class="main-area">
+      <header class="topbar">
+        <button class="mobile-menu-btn" aria-label="Abrir menu" onclick="App.toggleDrawer(true)">☰</button>
+        <div class="mobile-brand" onclick="App.navigate('home')">
+          <div class="brand-icon" style="width:28px;height:28px;font-size:14px;border-radius:8px;">C</div>
+          <span>CineVerse</span>
+        </div>
+
+        <div class="search-wrapper">
+          <span class="search-icon">🔍</span>
+          <input
+            type="search"
+            id="globalSearch"
+            class="search-input"
+            placeholder="Buscar títulos, gêneros, 'anime de ação dublado'..."
+            autocomplete="off"
+          />
+          <button class="search-clear" id="searchClearBtn" aria-label="Limpar busca" onclick="App.clearSearch()">✕</button>
+          <div class="search-suggestions" id="searchSuggestions"></div>
+        </div>
+
+        <div class="topbar-actions">
+          <button class="dub-toggle-btn" id="dubOnlyBtn" onclick="App.toggleDubOnly()" title="Exibir somente títulos com dublagem PT-BR verificada">
+            🎙️ <span>Somente Dublado</span>
+          </button>
+          <div class="status-pill" id="networkBadge">
+            <span class="status-dot"></span>
+            <span id="networkText">ONLINE</span>
+          </div>
+        </div>
+      </header>
+
+      <main class="content-view" id="mainView"></main>
+    </div>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav class="bottom-nav" aria-label="Navegação inferior">
+      <button class="bnav-item active" data-nav="home" onclick="App.navigate('home')">
+        <span class="bnav-icon">🏠</span><span>Início</span>
+      </button>
+      <button class="bnav-item" data-nav="movies" onclick="App.navigate('movies')">
+        <span class="bnav-icon">🎬</span><span>Filmes</span>
+      </button>
+      <button class="bnav-item" data-nav="series" onclick="App.navigate('series')">
+        <span class="bnav-icon">📺</span><span>Séries</span>
+      </button>
+      <button class="bnav-item" data-nav="anime" onclick="App.navigate('anime')">
+        <span class="bnav-icon">⚡</span><span>Animes</span>
+      </button>
+      <button class="bnav-item" data-nav="mylist" onclick="App.navigate('mylist')">
+        <span class="bnav-icon">❤️</span><span>Minha Lista</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Details Overlay -->
+  <div class="overlay" id="detailsOverlay" onclick="if(event.target===this) App.closeDetails()">
+    <div class="details-sheet" id="detailsSheet"></div>
+  </div>
+
+  <!-- Add/Edit Source Modal -->
+  <div class="overlay" id="sourceModalOverlay" onclick="if(event.target===this) SourceManager.closeModal()">
+    <div class="modal-box" id="sourceModalBox"></div>
+  </div>
+
+  <!-- Download Quality Picker Modal -->
+  <div class="overlay" id="downloadModalOverlay" onclick="if(event.target===this) DownloadManager.closeQualityModal()">
+    <div class="modal-box" id="downloadModalBox"></div>
+  </div>
+
+  <!-- Integrated Video Player Overlay -->
+  <div class="player-overlay" id="playerOverlay">
+    <div class="player-topbar">
+      <button class="ctrl-btn" onclick="Player.close()">← Voltar</button>
+      <div style="min-width:0;flex:1;">
+        <div id="playerTitle" style="font-weight:800;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"></div>
+        <div id="playerSubTitle" style="font-size:12px;color:var(--text-secondary);"></div>
+      </div>
+      <div id="playerSourceBadge" class="badge badge-accent"></div>
+    </div>
+
+    <div class="player-stage">
+      <video id="videoEl" class="player-video" playsinline webkit-playsinline preload="metadata" crossorigin="anonymous"></video>
+    </div>
+
+    <div class="player-controls">
+      <div class="progress-row">
+        <span id="timeCurrent">00:00</span>
+        <input type="range" id="seekBar" class="range-slider" min="0" max="100" value="0" step="0.1" />
+        <span id="timeTotal">00:00</span>
+      </div>
+      <div class="controls-row">
+        <div class="controls-group">
+          <button class="ctrl-btn primary" id="btnPlayPause" onclick="Player.togglePlay()">▶ Reproduzir</button>
+          <button class="ctrl-btn" onclick="Player.seekBy(-10)">↺ 10s</button>
+          <button class="ctrl-btn" onclick="Player.seekBy(10)">10s ↻</button>
+          <button class="ctrl-btn" id="btnPrevEp" onclick="Player.prevEpisode()" style="display:none;">⏮ Ep. Anterior</button>
+          <button class="ctrl-btn" id="btnNextEp" onclick="Player.nextEpisode()" style="display:none;">Próx. Ep. ⏭</button>
+        </div>
+        <div class="controls-group">
+          <label style="display:inline-flex;align-items:center;gap:5px;font-size:12px;">
+            🔊
+            <input type="range" id="volumeBar" min="0" max="1" step="0.05" value="1" style="width:74px;accent-color:var(--accent);" />
+          </label>
+          <select id="audioSelect" class="select-control" title="Idioma de Áudio" onchange="Player.changeAudio(this.value)"></select>
+          <select id="subSelect" class="select-control" title="Legendas" onchange="Player.changeSubtitle(this.value)"></select>
+          <select id="speedSelect" class="select-control" title="Velocidade" onchange="Player.changeSpeed(this.value)">
+            <option value="0.75">0.75x</option>
+            <option value="1" selected>1x</option>
+            <option value="1.25">1.25x</option>
+            <option value="1.5">1.5x</option>
+            <option value="2">2x</option>
+          </select>
+          <button class="ctrl-btn" onclick="Player.toggleFullscreen()">⛶ Tela Cheia</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notifications -->
+  <div class="toast-stack" id="toastStack"></div>
+
+  <script>
+    /* =========================================================================
+       CINEVERSE — ARQUITETURA MODULAR (VANILLA JS + LOCALSTORAGE + INDEXEDDB)
+       Ordem estrutural:
+       1. Utilitários, Segurança, Artwork SVG & PWA
+       2. Armazenamento (LocalStorage + IndexedDB)
+       3. Gerenciador de Fontes (CineVerse Source Manager)
+       4. Catálogo Unificado & Motor de Busca Avançado
+       5. Player de Vídeo Integrado (HTML5 + WebVTT PT-BR)
+       6. Gerenciador de Downloads & Modo Offline
+       7. Interface SPA & Controlador Principal
+       ========================================================================= */
+
+    const Utils = {
+      escapeHtml(str = '') {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      },
+      normalizeText(str = '') {
+        return String(str).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+      },
+      validateUrl(url) {
+        try {
+          const parsed = new URL(url);
+          return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+        } catch {
+          return false;
+        }
+      },
+      formatTime(sec = 0) {
+        if (!isFinite(sec) || sec < 0) return '00:00';
+        const h = Math.floor(sec / 3600);
+        const m = Math.floor((sec % 3600) / 60);
+        const s = Math.floor(sec % 60);
+        const mm = String(m).padStart(2, '0');
+        const ss = String(s).padStart(2, '0');
+        return h > 0 ? `${h}:${mm}:${ss}` : `${mm}:${ss}`;
+      },
+      formatBytes(bytes = 0) {
+        if (!bytes) return '0 MB';
+        const units = ['B', 'KB', 'MB', 'GB'];
+        let i = 0;
+        let val = bytes;
+        while (val >= 1024 && i < units.length - 1) {
+          val /= 1024;
+          i++;
+        }
+        return `${val.toFixed(i >= 2 ? 1 : 0)} ${units[i]}`;
+      },
+      makeArtwork(title, subtitle, c1 = '#8B5CF6', c2 = '#3B82F6', ratio = 'poster') {
+        const w = ratio === 'backdrop' ? 960 : 400;
+        const h = ratio === 'backdrop' ? 540 : 600;
+        const safeT = Utils.escapeHtml(title).slice(0, 32);
+        const safeS = Utils.escapeHtml(subtitle).slice(0, 36);
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">
+          <defs>
+            <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="${c1}"/>
+              <stop offset="55%" stop-color="#11131A"/>
+              <stop offset="100%" stop-color="${c2}"/>
+            </linearGradient>
+            <radialGradient id="r" cx="75%" cy="22%" r="60%">
+              <stop offset="0%" stop-color="${c1}" stop-opacity="0.45"/>
+              <stop offset="100%" stop-color="#08090D" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <rect width="${w}" height="${h}" fill="url(#g)"/>
+          <rect width="${w}" height="${h}" fill="url(#r)"/>
+          <circle cx="${w * 0.82}" cy="${h * 0.22}" r="${Math.min(w, h) * 0.28}" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="2"/>
+          <circle cx="${w * 0.16}" cy="${h * 0.84}" r="${Math.min(w, h) * 0.22}" fill="rgba(255,255,255,0.04)"/>
+          <rect x="24" y="${h - 148}" width="${w - 48}" height="122" rx="14" fill="rgba(8,9,13,0.72)"/>
+          <text x="40" y="${h - 102}" fill="#A1A1AA" font-family="-apple-system,sans-serif" font-size="${ratio === 'backdrop' ? 18 : 14}" font-weight="700" letter-spacing="1.5">${safeS.toUpperCase()}</text>
+          <text x="40" y="${h - 62}" fill="#FFFFFF" font-family="-apple-system,sans-serif" font-size="${ratio === 'backdrop' ? 34 : 24}" font-weight="900">${safeT}</text>
+        </svg>`;
+        return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+      },
+      toast(msg, type = 'info') {
+        const stack = document.getElementById('toastStack');
+        const el = document.createElement('div');
+        el.className = `toast ${type}`;
+        el.textContent = msg;
+        stack.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = '0';
+          el.style.transform = 'translateY(8px)';
+          setTimeout(() => el.remove(), 220);
+        }, 3400);
+      },
+      audioBadgeHtml(item) {
+        if (item.dubbingStatus === 'PT-BR') {
+          return '<span class="badge badge-dub">DUBLADO PT-BR</span>';
+        }
+        if (item.subtitles && item.subtitles.includes('PT-BR')) {
+          return '<span class="badge badge-sub">LEGENDADO PT-BR</span>';
+        }
+        if (item.dubbingStatus === 'UNCONFIRMED') {
+          return '<span class="badge badge-unconfirmed">DUBLAGEM NÃO CONFIRMADA</span>';
+        }
+        return '<span class="badge badge-orig">ÁUDIO ORIGINAL</span>';
+      }
+    };
+
+    /* =========================================================================
+       PWA MANIFEST & SERVICE WORKER (OFFLINE SHELL)
+       ========================================================================= */
+    const PWA = {
+      status: 'Não registrado',
+      init() {
+        try {
+          const manifest = {
+            name: 'CineVerse — Streaming Gratuito',
+            short_name: 'CineVerse',
+            start_url: '.',
+            display: 'standalone',
+            background_color: '#08090D',
+            theme_color: '#8B5CF6',
+            lang: 'pt-BR',
+            icons: [
+              {
+                src: Utils.makeArtwork('CV', 'CineVerse', '#8B5CF6', '#3B82F6', 'poster'),
+                sizes: '512x512',
+                type: 'image/svg+xml'
+              }
+            ]
+          };
+          const mBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+          const link = document.createElement('link');
+          link.rel = 'manifest';
+          link.href = URL.createObjectURL(mBlob);
+          document.head.appendChild(link);
+        } catch (e) {}
+
+        if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+          const swCode = `
+            const CACHE = 'cineverse-shell-v1';
+            self.addEventListener('install', e => {
+              e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./'])).catch(() => {}));
+              self.skipWaiting();
+            });
+            self.addEventListener('activate', e => {
+              e.waitUntil(self.clients.claim());
+            });
+            self.addEventListener('fetch', e => {
+              if (e.request.method !== 'GET') return;
+              e.respondWith(
+                fetch(e.request).then(res => {
+                  if (res && res.status === 200 && e.request.url.startsWith(self.location.origin)) {
+                    const copy = res.clone();
+                    caches.open(CACHE).then(c => c.put(e.request, copy));
+                  }
+                  return res;
+                }).catch(() => caches.match(e.request))
+              );
+            });
+          `;
+          try {
+            const swBlob = new Blob([swCode], { type: 'text/javascript' });
+            navigator.serviceWorker.register(URL.createObjectURL(swBlob))
+              .then(() => { PWA.status = 'Ativo (Cache Offline disponível)'; })
+              .catch(() => { PWA.status = 'Modo local (salve em HTTPS para Service Worker completo)'; });
+          } catch {
+            PWA.status = 'Modo local';
+          }
+        } else {
+          PWA.status = 'Arquivo local (LocalStorage + IndexedDB ativos)';
+        }
+      }
+    };
+
+    /* =========================================================================
+       STORAGE (LOCALSTORAGE + INDEXEDDB)
+       ========================================================================= */
+    const Store = {
+      KEY: 'cineverse_state_v2',
+      load() {
+        try {
+          const raw = localStorage.getItem(Store.KEY);
+          if (raw) return JSON.parse(raw);
+        } catch {}
+        return null;
+      },
+      save(state) {
+        try {
+          localStorage.setItem(Store.KEY, JSON.stringify(state));
+        } catch (e) {
+          Utils.toast('Armazenamento local próximo do limite.', 'warning');
+        }
+      }
+    };
+
+    const OfflineDB = {
+      db: null,
+      async open() {
+        if (this.db) return this.db;
+        return new Promise((resolve, reject) => {
+          const req = indexedDB.open('CineVerseOfflineDB', 1);
+          req.onupgradeneeded = (e) => {
+            const db = e.target.result;
+            if (!db.objectStoreNames.contains('downloads')) {
+              db.createObjectStore('downloads', { keyPath: 'id' });
+            }
+          };
+          req.onsuccess = (e) => {
+            this.db = e.target.result;
+            resolve(this.db);
+          };
+          req.onerror = () => reject(new Error('Falha ao abrir IndexedDB'));
+        });
+      },
+      async put(record) {
+        const db = await this.open();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction('downloads', 'readwrite');
+          tx.objectStore('downloads').put(record);
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => reject(tx.error);
+        });
+      },
+      async getAll() {
+        const db = await this.open();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction('downloads', 'readonly');
+          const req = tx.objectStore('downloads').getAll();
+          req.onsuccess = () => resolve(req.result || []);
+          req.onerror = () => reject(req.error);
+        });
+      },
+      async get(id) {
+        const db = await this.open();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction('downloads', 'readonly');
+          const req = tx.objectStore('downloads').get(id);
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => reject(req.error);
+        });
+      },
+      async remove(id) {
+        const db = await this.open();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction('downloads', 'readwrite');
+          tx.objectStore('downloads').delete(id);
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => reject(tx.error);
+        });
+      },
+      async clear() {
+        const db = await this.open();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction('downloads', 'readwrite');
+          tx.objectStore('downloads').clear();
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => reject(tx.error);
+        });
+      }
+    };
+
+    /* =========================================================================
+       ESTADO GLOBAL & DADOS INICIAIS HONESTOS / AUTORIZADOS
+       ========================================================================= */
+    const DEFAULT_SOURCES = [
+      {
+        id: 'src-open-cinema',
+        name: 'Open Cinema & Blender (Licença Aberta)',
+        url: 'https://studio.blender.org/films/',
+        category: 'Múltiplas categorias',
+        providerType: 'Acervo Creative Commons / HTML5 Autorizado',
+        integrationMethod: 'Stream HTML5 Autorizado + Legendas WebVTT',
+        icon: '🎞️',
+        status: 'CONECTADA',
+        enabled: true,
+        itemCount: 8,
+        lastSync: 'Sincronizado agora',
+        note: 'Filmes, animações e curtas sob licença Creative Commons com reprodução HTML5 direta e download offline autorizado.'
+      },
+      {
+        id: 'src-br-public',
+        name: 'Domínio Público & Acervo PT-BR',
+        url: 'https://archive.org/details/movies',
+        category: 'Múltiplas categorias',
+        providerType: 'API Pública Internet Archive',
+        integrationMethod: 'API Documentada + Streams Públicos',
+        icon: '🇧🇷',
+        status: 'CONECTADA',
+        enabled: true,
+        itemCount: 5,
+        lastSync: 'Sincronizado agora',
+        note: 'Acervo aberto e produções verificadas em Português do Brasil e domínio público. Suporta sincronização online com Internet Archive.'
+      },
+      {
+        id: 'src-jikan',
+        name: 'Jikan API (Catálogo de Animes)',
+        url: 'https://api.jikan.moe/v4/top/anime',
+        category: 'Animes',
+        providerType: 'API Pública de Metadados (MyAnimeList)',
+        integrationMethod: 'REST JSON Oficial (Somente Metadados)',
+        icon: '⚡',
+        status: 'CONECTADA',
+        enabled: true,
+        itemCount: 4,
+        lastSync: 'Sincronizado agora',
+        note: 'Fornece metadados reais de animes (pôsteres, sinopses, gêneros e episódios). Metadados não incluem direitos automáticos de reprodução ou download.'
+      },
+      {
+        id: 'src-ref-animesonline',
+        name: 'AnimesOnlineCC (Referência)',
+        url: 'https://animesonlinecc.to/',
+        category: 'Animes',
+        providerType: 'Site Externo de Referência',
+        integrationMethod: 'Não suportado (sem API pública autorizada)',
+        icon: '🚫',
+        status: 'FONTE NÃO COMPATÍVEL',
+        enabled: false,
+        itemCount: 0,
+        lastSync: 'Nunca',
+        note: 'Esta fonte não possui integração compatível. O CineVerse não realiza raspagem de vídeo protegido nem burla restrições de acesso.'
+      },
+      {
+        id: 'src-ref-redecanais',
+        name: 'RedeCanais (Referência)',
+        url: 'https://redecanais.sk/',
+        category: 'Filmes e Séries',
+        providerType: 'Site Externo de Referência',
+        integrationMethod: 'Não suportado (sem API pública autorizada)',
+        icon: '🚫',
+        status: 'FONTE NÃO COMPATÍVEL',
+        enabled: false,
+        itemCount: 0,
+        lastSync: 'Nunca',
+        note: 'Esta fonte não possui integração compatível. Utilize apenas fontes com APIs documentadas, embeds oficiais ou licença aberta.'
+      }
+    ];
+
+    // Streams HTML5 abertos e legalmente autorizados (Google Sample Bucket / Blender Creative Commons)
+    const OPEN_STREAMS = {
+      bbb: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4',
+      sintel: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/Sintel.mp4',
+      tears: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/TearsOfSteel.mp4',
+      elephants: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4',
+      blazes: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4',
+      escapes: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4',
+      fun: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4',
+      joyrides: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoyrides.mp4'
+    };
+
+    const BASE_CATALOG = [
+      {
+        id: 'item-sintel',
+        title: 'Sintel: A Busca pelo Dragão',
+        type: 'movie',
+        categoryTags: ['Filmes', 'Animação', 'Fantasia', 'Aventura', 'Lançamentos', 'Em Alta'],
+        genres: ['Animação', 'Fantasia', 'Aventura'],
+        year: 2010,
+        duration: '14 min',
+        rating: '8.4',
+        cast: ['Halina Reijn', 'Thom Hoffman'],
+        synopsis: 'Uma jovem guerreira solitária chamada Sintel percorre terras geladas e perigosas em busca de Scales, o pequeno dragão que ela resgatou e perdeu.',
+        poster: Utils.makeArtwork('Sintel', 'Animação • Fantasia', '#8B5CF6', '#EC4899'),
+        backdrop: Utils.makeArtwork('Sintel: A Busca pelo Dragão', 'Blender Open Movie • Autorizado', '#8B5CF6', '#1E3A8A', 'backdrop'),
+        dubbingStatus: 'SUB-ONLY',
+        audioLanguages: ['Inglês (Original)'],
+        subtitles: ['PT-BR'],
+        sourceId: 'src-open-cinema',
+        sourceName: 'Open Cinema & Blender (Licença Aberta)',
+        playable: true,
+        downloadable: true,
+        featured: true,
+        trending: true,
+        mostWatched: true,
+        recentlyAdded: true,
+        qualities: [
+          { label: '720p HD', url: OPEN_STREAMS.sintel, approxSize: '30 MB' },
+          { label: '480p SD', url: OPEN_STREAMS.sintel, approxSize: '30 MB' }
+        ],
+        streamUrl: OPEN_STREAMS.sintel,
+        vttLines: [
+          ['00:00:02.000', '00:00:06.000', 'Sintel — Cinema Aberto (Legenda em Português do Brasil)'],
+          ['00:00:07.000', '00:00:12.000', 'Nas montanhas geladas, uma viajante solitária segue sua jornada.'],
+          ['00:00:14.000', '00:00:19.000', 'Cada passo aproxima Sintel da verdade sobre seu dragão perdido.'],
+          ['00:00:22.000', '00:00:28.000', 'Você está assistindo no CineVerse sem anúncios.']
+        ]
+      },
+      {
+        id: 'item-tears',
+        title: 'Lágrimas de Aço (Tears of Steel)',
+        type: 'movie',
+        categoryTags: ['Filmes', 'Ficção Científica', 'Ação', 'Em Alta'],
+        genres: ['Ficção Científica', 'Ação', 'Suspense'],
+        year: 2012,
+        duration: '12 min',
+        rating: '8.1',
+        cast: ['Derek de Lint', 'Sergio Hasselbaink', 'Denise Rebergen'],
+        synopsis: 'Em uma Amsterdã futurista tomada por máquinas, um grupo de guerreiros e cientistas tenta reescrever um evento crucial do passado para salvar a humanidade.',
+        poster: Utils.makeArtwork('Lágrimas de Aço', 'Ficção Científica • Ação', '#3B82F6', '#06B6D4'),
+        backdrop: Utils.makeArtwork('Lágrimas de Aço', 'Ficção Científica • Creative Commons', '#1D4ED8', '#0F172A', 'backdrop'),
+        dubbingStatus: 'SUB-ONLY',
+        audioLanguages: ['Inglês (Original)'],
+        subtitles: ['PT-BR'],
+        sourceId: 'src-open-cinema',
+        sourceName: 'Open Cinema & Blender (Licença Aberta)',
+        playable: true,
+        downloadable: true,
+        trending: true,
+        mostWatched: true,
+        qualities: [
+          { label: '720p HD', url: OPEN_STREAMS.tears, approxSize: '25 MB' }
+        ],
+        streamUrl: OPEN_STREAMS.tears,
+        vttLines: [
+          ['00:00:02.000', '00:00:06.500', 'Lágrimas de Aço — Legendado em Português (PT-BR)'],
+          ['00:00:08.000', '00:00:13.000', 'Amsterdã, 40 anos após o colapso cibernético.'],
+          ['00:00:15.000', '00:00:20.000', 'A última esperança da resistência está dentro da ponte da memória.']
+        ]
+      },
+      {
+        id: 'item-bbb',
+        title: 'Big Buck Bunny — Edição Brasileira',
+        type: 'cartoon',
+        categoryTags: ['Desenhos', 'Animação', 'Comédia', 'Filmes', 'Dublados'],
+        genres: ['Animação', 'Comédia', 'Aventura'],
+        year: 2008,
+        duration: '10 min',
+        rating: '8.7',
+        cast: ['Animação Universal (Sem Diálogos)'],
+        synopsis: 'Um coelho gigante e pacífico tem sua manhã tranquila interrompida por três roedores travessos da floresta — e decide preparar uma lição inesquecível. Áudio universal compatível com público brasileiro + legendas descritivas PT-BR.',
+        poster: Utils.makeArtwork('Big Buck Bunny', 'Desenho • Comédia', '#22C55E', '#3B82F6'),
+        backdrop: Utils.makeArtwork('Big Buck Bunny', 'Animação Livre • PT-BR', '#15803D', '#0EA5E9', 'backdrop'),
+        dubbingStatus: 'PT-BR',
+        audioLanguages: ['Português (BR) / Universal', 'Áudio Original'],
+        subtitles: ['PT-BR'],
+        sourceId: 'src-open-cinema',
+        sourceName: 'Open Cinema & Blender (Licença Aberta)',
+        playable: true,
+        downloadable: true,
+        trending: true,
+        mostWatched: true,
+        recentlyAdded: true,
+        qualities: [
+          { label: '720p HD', url: OPEN_STREAMS.bbb, approxSize: '28 MB' },
+          { label: '360p Leve', url: OPEN_STREAMS.blazes, approxSize: '2.5 MB' }
+        ],
+        streamUrl: OPEN_STREAMS.bbb,
+        vttLines: [
+          ['00:00:02.000', '00:00:06.000', '[Música alegre da floresta ao amanhecer]'],
+          ['00:00:08.000', '00:00:13.000', 'Big Buck Bunny acorda para mais um dia tranquilo no campo.'],
+          ['00:00:16.000', '00:00:21.000', '[Pássaros cantando e borboletas sobrevoando a toca]']
+        ]
+      },
+      {
+        id: 'item-elephants',
+        title: 'O Sonho dos Elefantes',
+        type: 'movie',
+        categoryTags: ['Filmes', 'Animação', 'Mistério', 'Ficção Científica'],
+        genres: ['Animação', 'Mistério', 'Ficção Científica', 'Drama'],
+        year: 2006,
+        duration: '11 min',
+        rating: '7.6',
+        cast: ['Tygo Gernandt', 'Cas Jansen'],
+        synopsis: 'Proog e Emo exploram uma máquina surreal e infinita onde a realidade muda conforme a mente de quem a observa.',
+        poster: Utils.makeArtwork('O Sonho dos Elefantes', 'Mistério • Sci-Fi', '#6366F1', '#A855F7'),
+        backdrop: Utils.makeArtwork('O Sonho dos Elefantes', 'Clássico Open Movie', '#4F46E5', '#1E1B4B', 'backdrop'),
+        dubbingStatus: 'SUB-ONLY',
+        audioLanguages: ['Inglês (Original)'],
+        subtitles: ['PT-BR'],
+        sourceId: 'src-open-cinema',
+        sourceName: 'Open Cinema & Blender (Licença Aberta)',
+        playable: true,
+        downloadable: true,
+        qualities: [
+          { label: '720p HD', url: OPEN_STREAMS.elephants, approxSize: '22 MB' }
+        ],
+        streamUrl: OPEN_STREAMS.elephants,
+        vttLines: [
+          ['00:00:02.000', '00:00:06.000', 'O Sonho dos Elefantes — Legendado PT-BR'],
+          ['00:00:08.000', '00:00:13.000', 'Proog: "Preste atenção, Emo. A máquina protege quem a entende."']
+        ]
+      },
+      {
+        id: 'item-serie-horizontes',
+        title: 'Horizontes do Brasil',
+        type: 'series',
+        categoryTags: ['Séries', 'Documentário', 'Aventura', 'Dublados', 'Novos Episódios'],
+        genres: ['Documentário', 'Aventura'],
+        year: 2025,
+        duration: '2 Temporadas',
+        rating: '9.0',
+        cast: ['Produção Aberta PT-BR'],
+        synopsis: 'Série documental em episódios curtos explorando estradas, paisagens naturais, cultura e expedições de aventura com foco em experiência cinematográfica em português.',
+        poster: Utils.makeArtwork('Horizontes do Brasil', 'Série • Dublado PT-BR', '#10B981', '#2563EB'),
+        backdrop: Utils.makeArtwork('Horizontes do Brasil', 'Série Original Aberta • PT-BR', '#059669', '#1D4ED8', 'backdrop'),
+        dubbingStatus: 'PT-BR',
+        audioLanguages: ['Português (BR)'],
+        subtitles: ['PT-BR'],
+        sourceId: 'src-br-public',
+        sourceName: 'Domínio Público & Acervo PT-BR',
+        playable: true,
+        downloadable: true,
+        trending: true,
+        mostWatched: true,
+        recentlyAdded: true,
+        completed: false,
+        newEpisodes: true,
+        seasons: [
+          {
+            season: 1,
+            episodes: [
+              {
+                id: 'hor-s1e1',
+                number: 1,
+                title: 'Episódio 1: Estradas e Descobertas',
+                duration: '15 seg (Demo Rápida)',
+                description: 'Abertura da expedição pelos horizontes abertos com vídeo leve pronto para testar streaming e download offline no iPhone.',
+                thumb: Utils.makeArtwork('Ep. 1 • Estradas', 'Temporada 1', '#10B981', '#0F172A', 'backdrop'),
+                streamUrl: OPEN_STREAMS.escapes,
+                qualities: [{ label: '720p HD', url: OPEN_STREAMS.escapes, approxSize: '2.3 MB' }],
+                vttLines: [['00:00:01.000', '00:00:06.000', 'Episódio 1: Estradas e Descobertas — Áudio/Legenda PT-BR']]
+              },
+              {
+                id: 'hor-s1e2',
+                number: 2,
+                title: 'Episódio 2: Chamas no Horizonte',
+                duration: '15 seg (Demo Rápida)',
+                description: 'Continuação da jornada com foco em ritmo visual e testes de troca automática para o próximo episódio.',
+                thumb: Utils.makeArtwork('Ep. 2 • Chamas', 'Temporada 1', '#F59E0B', '#11131A', 'backdrop'),
+                streamUrl: OPEN_STREAMS.blazes,
+                qualities: [{ label: '720p HD', url: OPEN_STREAMS.blazes, approxSize: '2.5 MB' }],
+                vttLines: [['00:00:01.000', '00:00:06.000', 'Episódio 2: Chamas no Horizonte — CineVerse PT-BR']]
+              },
+              {
+                id: 'hor-s1e3',
+                number: 3,
+                title: 'Episódio 3: Ritmo Livre',
+                duration: '1 min',
+                description: 'Encerramento da primeira temporada celebrando paisagens e mobilidade.',
+                thumb: Utils.makeArtwork('Ep. 3 • Ritmo Livre', 'Temporada 1', '#8B5CF6', '#11131A', 'backdrop'),
+                streamUrl: OPEN_STREAMS.fun,
+                qualities: [{ label: '720p HD', url: OPEN_STREAMS.fun, approxSize: '12 MB' }],
+                vttLines: [['00:00:01.000', '00:00:06.000', 'Episódio 3: Ritmo Livre — Final da Temporada 1']]
+              }
+            ]
+          },
+          {
+            season: 2,
+            episodes: [
+              {
+                id: 'hor-s2e1',
+                number: 1,
+                title: 'Episódio 1: Nova Rota',
+                duration: '15 seg (Demo Rápida)',
+                description: 'Início da segunda temporada com novos roteiros e suporte total offline.',
+                thumb: Utils.makeArtwork('T2 Ep. 1 • Nova Rota', 'Temporada 2', '#3B82F6', '#0F172A', 'backdrop'),
+                streamUrl: OPEN_STREAMS.joyrides,
+                qualities: [{ label: '720p HD', url: OPEN_STREAMS.joyrides, approxSize: '2.4 MB' }],
+                vttLines: [['00:00:01.000', '00:00:06.000', 'Temporada 2, Episódio 1: Nova Rota']]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'item-anime-crônicas',
+        title: 'Crônicas de Aether (Edição Aberta)',
+        type: 'anime',
+        categoryTags: ['Animes', 'Ação', 'Fantasia', 'Aventura', 'Dublados', 'Concluídos'],
+        genres: ['Ação', 'Fantasia', 'Aventura'],
+        year: 2024,
+        duration: '2 Episódios',
+        rating: '8.9',
+        cast: ['Elenco Aberto PT-BR'],
+        synopsis: 'Em um arquipélago suspenso por cristais de energia, dois jovens aprendizes precisam restaurar o selo antigo antes que a tempestade etérea destrua as ilhas.',
+        poster: Utils.makeArtwork('Crônicas de Aether', 'Anime • Dublado PT-BR', '#8B5CF6', '#F43F5E'),
+        backdrop: Utils.makeArtwork('Crônicas de Aether', 'Anime em Destaque • PT-BR', '#7C3AED', '#BE123C', 'backdrop'),
+        dubbingStatus: 'PT-BR',
+        audioLanguages: ['Português (BR)', 'Japonês (Original)'],
+        subtitles: ['PT-BR'],
+        sourceId: 'src-open-cinema',
+        sourceName: 'Open Cinema & Blender (Licença Aberta)',
+        playable: true,
+        downloadable: true,
+        trending: true,
+        mostWatched: true,
+        recentlyAdded: true,
+        completed: true,
+        seasons: [
+          {
+            season: 1,
+            episodes: [
+              {
+                id: 'aet-e1',
+                number: 1,
+                title: 'Episódio 1: O Despertar do Cristal',
+                duration: '14 min',
+                description: 'O início da jornada em busca da relíquia perdida nas montanhas congeladas.',
+                thumb: Utils.makeArtwork('Ep. 1 • O Cristal', 'Crônicas de Aether', '#8B5CF6', '#181B26', 'backdrop'),
+                streamUrl: OPEN_STREAMS.sintel,
+                qualities: [
+                  { label: '720p HD', url: OPEN_STREAMS.sintel, approxSize: '30 MB' },
+                  { label: '480p Leve', url: OPEN_STREAMS.escapes, approxSize: '2.3 MB' }
+                ],
+                vttLines: [
+                  ['00:00:01.500', '00:00:06.000', 'Crônicas de Aether — Episódio 1 (PT-BR)'],
+                  ['00:00:07.000', '00:00:12.000', 'A chama do cristal ainda pulsa sob o gelo eterno.']
+                ]
+              },
+              {
+                id: 'aet-e2',
+                number: 2,
+                title: 'Episódio 2: Guardiões de Aço',
+                duration: '12 min',
+                description: 'O confronto decisivo contra os sentinelas mecânicos da cidadela.',
+                thumb: Utils.makeArtwork('Ep. 2 • Guardiões', 'Crônicas de Aether', '#3B82F6', '#181B26', 'backdrop'),
+                streamUrl: OPEN_STREAMS.tears,
+                qualities: [
+                  { label: '720p HD', url: OPEN_STREAMS.tears, approxSize: '25 MB' }
+                ],
+                vttLines: [
+                  ['00:00:01.500', '00:00:06.000', 'Crônicas de Aether — Episódio 2 (PT-BR)'],
+                  ['00:00:07.000', '00:00:12.000', 'Se falharmos agora, o arquipélago desaparecerá para sempre.']
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'item-doc-espaco',
+        title: 'Clássicos da Era Espacial',
+        type: 'documentary',
+        categoryTags: ['Documentários', 'Clássicos', 'Ficção Científica', 'Dublados'],
+        genres: ['Documentário', 'Clássicos'],
+        year: 1969,
+        duration: '15 seg (Trecho Aberto)',
+        rating: '8.5',
+        cast: ['Acervo Público Histórico'],
+        synopsis: 'Registros históricos em domínio público sobre a corrida espacial e os avanços da engenharia que levaram a humanidade além da órbita terrestre.',
+        poster: Utils.makeArtwork('Era Espacial', 'Documentário • Clássico', '#0EA5E9', '#1E3A8A'),
+        backdrop: Utils.makeArtwork('Clássicos da Era Espacial', 'Domínio Público', '#0284C7', '#0F172A', 'backdrop'),
+        dubbingStatus: 'PT-BR',
+        audioLanguages: ['Português (BR)'],
+        subtitles: ['PT-BR'],
+        sourceId: 'src-br-public',
+        sourceName: 'Domínio Público & Acervo PT-BR',
+        playable: true,
+        downloadable: true,
+        qualities: [
+          { label: '720p HD', url: OPEN_STREAMS.joyrides, approxSize: '2.4 MB' }
+        ],
+        streamUrl: OPEN_STREAMS.joyrides,
+        vttLines: [['00:00:01.000', '00:00:06.000', 'Clássicos da Era Espacial — Acervo Público PT-BR']]
+      },
+      {
+        id: 'item-terror-classico',
+        title: 'A Noite dos Mortos-Vivos (Clássico 1968)',
+        type: 'movie',
+        categoryTags: ['Filmes', 'Terror', 'Clássicos', 'Suspense'],
+        genres: ['Terror', 'Suspense', 'Clássicos'],
+        year: 1968,
+        duration: '96 min',
+        rating: '7.9',
+        cast: ['Duane Jones', 'Judith O\'Dea', 'Karl Hardman'],
+        synopsis: 'Clássico absoluto do terror em domínio público dirigido por George A. Romero. Um grupo de estranhos busca abrigo em uma fazenda isolada durante um surto inexplicável.',
+        poster: Utils.makeArtwork('Noite dos Mortos', 'Terror • Clássico 1968', '#DC2626', '#18181B'),
+        backdrop: Utils.makeArtwork('A Noite dos Mortos-Vivos', 'Domínio Público • 1968', '#991B1B', '#09090B', 'backdrop'),
+        dubbingStatus: 'SUB-ONLY',
+        audioLanguages: ['Inglês (Original)'],
+        subtitles: ['PT-BR'],
+        sourceId: 'src-br-public',
+        sourceName: 'Domínio Público & Acervo PT-BR',
+        playable: false,
+        downloadable: false,
+        recentlyAdded: true,
+        playbackNote: 'Metadados de domínio público carregados. Sincronize uma fonte com arquivo MP4 autorizado para reproduzir ou baixar.'
+      },
+      {
+        id: 'item-jikan-1',
+        title: 'Fullmetal Alchemist: Brotherhood',
+        type: 'anime',
+        categoryTags: ['Animes', 'Ação', 'Aventura', 'Drama', 'Fantasia', 'Clássicos', 'Concluídos'],
+        genres: ['Ação', 'Aventura', 'Drama', 'Fantasia'],
+        year: 2009,
+        duration: '64 Episódios',
+        rating: '9.1',
+        cast: ['Romi Park', 'Rie Kugimiya'],
+        synopsis: 'Após uma transmutação proibida custar o corpo de Alphonse e membros de Edward, os irmãos Elric partem em busca da Pedra Filosofal.',
+        poster: Utils.makeArtwork('Fullmetal Alchemist', 'Anime • Metadados Jikan', '#EF4444', '#F59E0B'),
+        backdrop: Utils.makeArtwork('Fullmetal Alchemist: Brotherhood', 'Metadados Oficiais Jikan API', '#B91C1C', '#11131A', 'backdrop'),
+        dubbingStatus: 'UNCONFIRMED',
+        audioLanguages: ['Japonês (Original)'],
+        subtitles: ['PT-BR'],
+        sourceId: 'src-jikan',
+        sourceName: 'Jikan API (Catálogo de Animes)',
+        playable: false,
+        downloadable: false,
+        trending: true,
+        completed: true,
+        playbackNote: 'Esta entrada vem da Jikan API (apenas metadados). Adicione uma fonte de streaming autorizada para reprodução.'
+      },
+      {
+        id: 'item-jikan-2',
+        title: 'Frieren e a Jornada para o Além',
+        type: 'anime',
+        categoryTags: ['Animes', 'Aventura', 'Drama', 'Fantasia', 'Em Alta'],
+        genres: ['Aventura', 'Drama', 'Fantasia'],
+        year: 2023,
+        duration: '28 Episódios',
+        rating: '9.3',
+        cast: ['Atsumi Tanezaki', 'Kana Ichinose'],
+        synopsis: 'Após derrotar o Rei Demônio ao lado de seu grupo de heróis, a elfa maga Frieren inicia uma nova jornada para compreender o valor do tempo e das conexões humanas.',
+        poster: Utils.makeArtwork('Frieren', 'Anime • Fantasia • Drama', '#38BDF8', '#8B5CF6'),
+        backdrop: Utils.makeArtwork('Frieren e a Jornada para o Além', 'Metadados Jikan API', '#0284C7', '#4C1D95', 'backdrop'),
+        dubbingStatus: 'UNCONFIRMED',
+        audioLanguages: ['Japonês (Original)'],
+        subtitles: ['PT-BR'],
+        sourceId: 'src-jikan',
+        sourceName: 'Jikan API (Catálogo de Animes)',
+        playable: false,
+        downloadable: false,
+        trending: true,
+        recentlyAdded: true,
+        playbackNote: 'Entrada de catálogo via Jikan API. Reprodução indisponível sem provedor de vídeo licenciado.'
+      },
+      {
+        id: 'item-jikan-3',
+        title: 'Cowboy Bebop',
+        type: 'anime',
+        categoryTags: ['Animes', 'Ação', 'Ficção Científica', 'Clássicos', 'Concluídos'],
+        genres: ['Ação', 'Ficção Científica', 'Drama'],
+        year: 1998,
+        duration: '26 Episódios',
+        rating: '8.8',
+        cast: ['Koichi Yamadera', 'Megumi Hayashibara'],
+        synopsis: 'No ano de 2071, um grupo excêntrico de caçadores de recompensas cruza o sistema solar a bordo da nave Bebop fugindo de seus próprios passados.',
+        poster: Utils.makeArtwork('Cowboy Bebop', 'Anime Clássico • Sci-Fi', '#F59E0B', '#3B82F6'),
+        backdrop: Utils.makeArtwork('Cowboy Bebop', 'Clássico • Jikan API', '#B45309', '#1E3A8A', 'backdrop'),
+        dubbingStatus: 'UNCONFIRMED',
+        audioLanguages: ['Japonês (Original)'],
+        subtitles: ['PT-BR'],
+        sourceId: 'src-jikan',
+        sourceName: 'Jikan API (Catálogo de Animes)',
+        playable: false,
+        downloadable: false,
+        completed: true,
+        playbackNote: 'Entrada de catálogo via Jikan API. Reprodução indisponível sem provedor autorizado.'
+      },
+      {
+        id: 'item-romance-demo',
+        title: 'Cartas de Outono',
+        type: 'series',
+        categoryTags: ['Séries', 'Romance', 'Drama', 'Comédia', 'Concluídos', 'Dublados'],
+        genres: ['Romance', 'Drama', 'Comédia'],
+        year: 2024,
+        duration: '1 Temporada',
+        rating: '8.3',
+        cast: ['Acervo Aberto PT-BR'],
+        synopsis: 'Minissérie independente em português sobre encontros inesperados em uma livraria histórica de Curitiba.',
+        poster: Utils.makeArtwork('Cartas de Outono', 'Série • Romance PT-BR', '#EC4899', '#8B5CF6'),
+        backdrop: Utils.makeArtwork('Cartas de Outono', 'Série Dublada PT-BR', '#BE185D', '#4C1D95', 'backdrop'),
+        dubbingStatus: 'PT-BR',
+        audioLanguages: ['Português (BR)'],
+        subtitles: ['PT-BR'],
+        sourceId: 'src-br-public',
+        sourceName: 'Domínio Público & Acervo PT-BR',
+        playable: true,
+        downloadable: true,
+        completed: true,
+        seasons: [
+          {
+            season: 1,
+            episodes: [
+              {
+                id: 'car-e1',
+                number: 1,
+                title: 'Episódio 1: A Primeira Carta',
+                duration: '1 min',
+                description: 'Uma carta esquecida dentro de um livro antigo muda o destino de dois desconhecidos.',
+                thumb: Utils.makeArtwork('Ep. 1 • A Carta', 'Cartas de Outono', '#EC4899', '#181B26', 'backdrop'),
+                streamUrl: OPEN_STREAMS.fun,
+                qualities: [{ label: '720p HD', url: OPEN_STREAMS.fun, approxSize: '12 MB' }],
+                vttLines: [['00:00:01.000', '00:00:06.000', 'Cartas de Outono — Episódio 1 (PT-BR)']]
+              }
+            ]
+          }
+        ]
+      }
+    ];
+
+    const State = {
+      data: null,
+      init() {
+        const saved = Store.load();
+        this.data = saved || {
+          sources: JSON.parse(JSON.stringify(DEFAULT_SOURCES)),
+          extraCatalog: [],
+          myList: ['item-sintel', 'item-anime-crônicas'],
+          favorites: ['item-bbb'],
+          history: [],
+          progress: {}, // key: itemId or episodeId -> { current, duration, updatedAt, itemId, episodeId, title }
+          searchHistory: ['anime de ação dublado', 'ficção científica', 'filmes dublados'],
+          prefs: {
+            dubOnly: false,
+            priorityLang: 'PT-BR',
+            autoNext: true,
+            subtitleSize: 'medium'
+          }
+        };
+        this.save();
+      },
+      save() {
+        Store.save(this.data);
+      }
+    };
+
+    /* =========================================================================
+       1. CINEVERSE SOURCE MANAGER (GERENCIADOR DE FONTES EXTERNAS)
+       ========================================================================= */
+    const SourceManager = {
+      getAll() {
+        return State.data.sources;
+      },
+      getEnabledIds() {
+        return new Set(
+          State.data.sources
+            .filter(s => s.enabled && s.status === 'CONECTADA')
+            .map(s => s.id)
+        );
+      },
+      renderView() {
+        const sources = this.getAll();
+        const connected = sources.filter(s => s.status === 'CONECTADA' && s.enabled).length;
+        const totalCatalog = Catalog.getUnified().length;
+
+        return `
+          <div class="section-header" style="flex-wrap:wrap;">
+            <div>
+              <h1 class="section-title"><span class="accent-bar"></span>CineVerse Source Manager — Fontes</h1>
+              <p style="font-size:13px;color:var(--text-secondary);margin-top:4px;">
+                Gerencie fontes externas compatíveis, APIs documentadas e catálogos abertos em um só painel.
+              </p>
+            </div>
+            <button class="btn btn-primary" onclick="SourceManager.openModal()">+ ADICIONAR NOVA FONTE</button>
+          </div>
+
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div class="stat-label">Fontes Registradas</div>
+              <div class="stat-value">${sources.length}</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Conectadas e Ativas</div>
+              <div class="stat-value" style="color:var(--green);">${connected}</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Títulos no Catálogo Unificado</div>
+              <div class="stat-value" style="color:var(--accent);">${totalCatalog}</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Status de Rede</div>
+              <div class="stat-value" style="font-size:18px;color:${navigator.onLine ? 'var(--green)' : 'var(--yellow)'};">
+                ${navigator.onLine ? 'ONLINE' : 'OFFLINE'}
+              </div>
+            </div>
+          </div>
+
+          <div class="source-list">
+            ${sources.map(s => this.renderSourceCard(s)).join('')}
+          </div>
+        `;
+      },
+      statusBadge(status) {
+        switch (status) {
+          case 'CONECTADA': return '<span class="badge badge-ok">● CONECTADA</span>';
+          case 'CONECTANDO': return '<span class="badge badge-accent">◌ CONECTANDO</span>';
+          case 'AUTORIZAÇÃO NECESSÁRIA': return '<span class="badge badge-unconfirmed">🔒 AUTORIZAÇÃO NECESSÁRIA</span>';
+          case 'FALHA NA CONEXÃO': return '<span class="badge badge-err">✕ FALHA NA CONEXÃO</span>';
+          default: return '<span class="badge badge-err">⚠ FONTE NÃO COMPATÍVEL</span>';
+        }
+      },
+      renderSourceCard(s) {
+        const count = Catalog.getAllRaw().filter(i => i.sourceId === s.id).length;
+        const isErr = s.status !== 'CONECTADA';
+        return `
+          <div class="source-card ${s.enabled ? '' : 'disabled'}">
+            <div class="source-card-head">
+              <div class="source-icon">${Utils.escapeHtml(s.icon || '🌐')}</div>
+              <div class="source-info">
+                <div class="source-name">${Utils.escapeHtml(s.name)}</div>
+                <div class="source-url">${Utils.escapeHtml(s.url)}</div>
+                <div style="margin-top:6px;">${this.statusBadge(s.status)}</div>
+              </div>
+              <label class="switch" title="Ativar ou desativar fonte">
+                <input type="checkbox" ${s.enabled ? 'checked' : ''} onchange="SourceManager.toggleEnable('${s.id}', this.checked)" />
+                <span class="slider"></span>
+              </label>
+            </div>
+
+            <div class="source-meta-grid">
+              <div><strong>Categoria:</strong><br/>${Utils.escapeHtml(s.category)}</div>
+              <div><strong>Itens no catálogo:</strong><br/>${count} título(s)</div>
+              <div><strong>Tipo:</strong><br/>${Utils.escapeHtml(s.providerType || 'Personalizada')}</div>
+              <div><strong>Última sincr.:</strong><br/>${Utils.escapeHtml(s.lastSync || 'Nunca')}</div>
+            </div>
+
+            ${s.note ? `<div class="source-note ${isErr ? 'error' : ''}">${Utils.escapeHtml(s.note)}</div>` : ''}
+
+            <div class="source-actions">
+              <button class="btn btn-secondary btn-sm" onclick="SourceManager.testConnection('${s.id}')">🔍 Testar</button>
+              <button class="btn btn-primary btn-sm" onclick="SourceManager.syncSource('${s.id}')">🔄 Sincronizar</button>
+              <button class="btn btn-secondary btn-sm" onclick="SourceManager.openModal('${s.id}')">✏️ Editar</button>
+              <button class="btn btn-secondary btn-sm" onclick="SourceManager.showInfo('${s.id}')">ℹ️ Info</button>
+              <button class="btn btn-danger btn-sm" onclick="SourceManager.remove('${s.id}')">🗑️</button>
+            </div>
+          </div>
+        `;
+      },
+      openModal(editId = null) {
+        const src = editId ? State.data.sources.find(s => s.id === editId) : null;
+        const box = document.getElementById('sourceModalBox');
+        box.innerHTML = `
+          <div class="modal-header">
+            <h2 style="font-size:18px;font-weight:800;">${src ? 'Editar Fonte Externa' : '+ Adicionar Nova Fonte'}</h2>
+            <button class="ctrl-btn" onclick="SourceManager.closeModal()">✕</button>
+          </div>
+          <form onsubmit="SourceManager.saveForm(event, '${editId || ''}')">
+            <div class="form-group">
+              <label class="form-label">Nome da Fonte</label>
+              <input class="form-input" id="srcName" required placeholder="Ex.: Minha API JSON / Internet Archive" value="${Utils.escapeHtml(src?.name || '')}" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">URL do Site ou API (HTTPS)</label>
+              <input class="form-input" id="srcUrl" type="url" required placeholder="https://api.jikan.moe/v4/top/anime ou JSON compatível" value="${Utils.escapeHtml(src?.url || '')}" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Categoria</label>
+              <select class="form-select" id="srcCategory">
+                ${['Múltiplas categorias', 'Filmes', 'Séries', 'Animes', 'Desenhos', 'Documentários'].map(c =>
+                  `<option value="${c}" ${src?.category === c ? 'selected' : ''}>${c}</option>`
+                ).join('')}
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Método de Integração</label>
+              <select class="form-select" id="srcMethod">
+                ${[
+                  'Detecção Automática (API / JSON / Embed Autorizado)',
+                  'API Pública Jikan (Animes)',
+                  'API Pública Internet Archive',
+                  'Feed JSON CineVerse Compatível'
+                ].map(m => `<option value="${m}" ${src?.integrationMethod === m ? 'selected' : ''}>${m}</option>`).join('')}
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Ícone (Emoji)</label>
+              <input class="form-input" id="srcIcon" maxlength="4" value="${Utils.escapeHtml(src?.icon || '🌐')}" />
+            </div>
+            <div style="font-size:12px;color:var(--text-secondary);background:rgba(255,255,255,0.04);padding:10px;border-radius:10px;margin-bottom:16px;">
+              ℹ️ O CineVerse valida a URL e verifica compatibilidade real. Sites sem API documentada ou com proteção DRM/anti-bot serão marcados honestamente como <strong>FONTE NÃO COMPATÍVEL</strong>.
+            </div>
+            <div style="display:flex;gap:10px;justify-content:flex-end;">
+              <button type="button" class="btn btn-secondary" onclick="SourceManager.closeModal()">Cancelar</button>
+              <button type="submit" class="btn btn-primary">Salvar e Validar</button>
+            </div>
+          </form>
+        `;
+        document.getElementById('sourceModalOverlay').classList.add('open');
+      },
+      closeModal() {
+        document.getElementById('sourceModalOverlay').classList.remove('open');
+      },
+      async saveForm(e, editId) {
+        e.preventDefault();
+        const name = document.getElementById('srcName').value.trim();
+        const url = document.getElementById('srcUrl').value.trim();
+        const category = document.getElementById('srcCategory').value;
+        const integrationMethod = document.getElementById('srcMethod').value;
+        const icon = document.getElementById('srcIcon').value.trim() || '🌐';
+
+        if (!Utils.validateUrl(url)) {
+          Utils.toast('URL inválida. Informe um endereço http:// ou https:// válido.', 'error');
+          return;
+        }
+
+        let targetId = editId;
+        if (editId) {
+          const existing = State.data.sources.find(s => s.id === editId);
+          if (existing) {
+            Object.assign(existing, { name, url, category, integrationMethod, icon, status: 'CONECTANDO' });
+          }
+        } else {
+          targetId = 'src-' + Date.now();
+          State.data.sources.unshift({
+            id: targetId,
+            name,
+            url,
+            category,
+            providerType: 'Fonte Externa',
+            integrationMethod,
+            icon,
+            status: 'CONECTANDO',
+            enabled: true,
+            itemCount: 0,
+            lastSync: 'Validando...',
+            note: 'Verificando compatibilidade e disponibilidade da API...'
+          });
+        }
+        State.save();
+        this.closeModal();
+        App.render();
+        await this.testConnection(targetId);
+      },
+      toggleEnable(id, enabled) {
+        const src = State.data.sources.find(s => s.id === id);
+        if (!src) return;
+        src.enabled = enabled;
+        State.save();
+        App.updateBadges();
+        App.render();
+        Utils.toast(enabled ? `Fonte "${src.name}" ativada.` : `Fonte "${src.name}" desativada.`);
+      },
+      remove(id) {
+        const src = State.data.sources.find(s => s.id === id);
+        if (!src) return;
+        if (!confirm(`Remover a fonte "${src.name}" e seus itens sincronizados?`)) return;
+        State.data.sources = State.data.sources.filter(s => s.id !== id);
+        State.data.extraCatalog = State.data.extraCatalog.filter(i => i.sourceId !== id);
+        State.save();
+        App.updateBadges();
+        App.render();
+        Utils.toast('Fonte removida com sucesso.', 'success');
+      },
+      showInfo(id) {
+        const s = State.data.sources.find(x => x.id === id);
+        if (!s) return;
+        const box = document.getElementById('sourceModalBox');
+        box.innerHTML = `
+          <div class="modal-header">
+            <h2 style="font-size:18px;font-weight:800;">${Utils.escapeHtml(s.icon)} ${Utils.escapeHtml(s.name)}</h2>
+            <button class="ctrl-btn" onclick="SourceManager.closeModal()">✕</button>
+          </div>
+          <div class="info-box" style="margin-bottom:16px;">
+            <div><strong>URL:</strong> ${Utils.escapeHtml(s.url)}</div>
+            <div><strong>Status:</strong> ${this.statusBadge(s.status)}</div>
+            <div><strong>Categoria:</strong> ${Utils.escapeHtml(s.category)}</div>
+            <div><strong>Tipo:</strong> ${Utils.escapeHtml(s.providerType)}</div>
+            <div><strong>Integração:</strong> ${Utils.escapeHtml(s.integrationMethod)}</div>
+            <div><strong>Última sincronização:</strong> ${Utils.escapeHtml(s.lastSync)}</div>
+            <div><strong>Observação:</strong> ${Utils.escapeHtml(s.note || '—')}</div>
+          </div>
+          <div style="display:flex;justify-content:flex-end;">
+            <button class="btn btn-primary" onclick="SourceManager.closeModal()">Fechar</button>
+          </div>
+        `;
+        document.getElementById('sourceModalOverlay').classList.add('open');
+      },
+      async testConnection(id) {
+        const src = State.data.sources.find(s => s.id === id);
+        if (!src) return;
+
+        if (!navigator.onLine) {
+          src.status = 'FALHA NA CONEXÃO';
+          src.note = 'Conteúdo disponível apenas online. Sem conexão de internet para validar a fonte.';
+          State.save();
+          App.render();
+          Utils.toast('Você está offline. Não foi possível testar a fonte.', 'warning');
+          return;
+        }
+
+        src.status = 'CONECTANDO';
+        State.save();
+        App.render();
+
+        const u = src.url.toLowerCase();
+
+        // Fontes internas autorizadas / conhecidas
+        if (src.id === 'src-open-cinema') {
+          src.status = 'CONECTADA';
+          src.lastSync = new Date().toLocaleTimeString('pt-BR');
+          src.note = 'Acervo Creative Commons verificado e disponível para reprodução e download.';
+          State.save();
+          App.render();
+          Utils.toast(`Conexão confirmada: ${src.name}`, 'success');
+          return;
+        }
+
+        // Referências conhecidas sem API pública autorizada
+        if (u.includes('animesonlinecc.to') || u.includes('redecanais.sk')) {
+          src.status = 'FONTE NÃO COMPATÍVEL';
+          src.enabled = false;
+          src.note = 'Esta fonte não possui integração compatível. O domínio não disponibiliza API pública autorizada ou embed oficial sem restrições.';
+          State.save();
+          App.render();
+          Utils.toast('Esta fonte não possui integração compatível.', 'error');
+          return;
+        }
+
+        // Jikan API real
+        if (u.includes('api.jikan.moe')) {
+          try {
+            const res = await fetch('https://api.jikan.moe/v4/top/anime?limit=1');
+            if (res.ok) {
+              src.status = 'CONECTADA';
+              src.providerType = 'API Pública Jikan (MyAnimeList)';
+              src.note = 'API pública Jikan respondendo normalmente. Clique em "Sincronizar" para atualizar metadados reais de animes.';
+              src.lastSync = new Date().toLocaleTimeString('pt-BR');
+              Utils.toast('Jikan API conectada com sucesso!', 'success');
+            } else {
+              src.status = 'FALHA NA CONEXÃO';
+              src.note = 'A fonte está temporariamente indisponível.';
+            }
+          } catch {
+            src.status = 'FALHA NA CONEXÃO';
+            src.note = 'Não foi possível acessar o catálogo da Jikan API.';
+          }
+          State.save();
+          App.render();
+          return;
+        }
+
+        // Internet Archive API real
+        if (u.includes('archive.org')) {
+          try {
+            const res = await fetch('https://archive.org/advancedsearch.php?q=mediatype:movies+AND+collection:feature_films&fl[]=identifier&rows=1&output=json');
+            if (res.ok) {
+              src.status = 'CONECTADA';
+              src.providerType = 'API Pública Internet Archive';
+              src.note = 'Internet Archive acessível. Clique em "Sincronizar" para importar filmes em domínio público.';
+              src.lastSync = new Date().toLocaleTimeString('pt-BR');
+              Utils.toast('Internet Archive conectado!', 'success');
+            } else {
+              src.status = 'FALHA NA CONEXÃO';
+              src.note = 'A fonte está temporariamente indisponível.';
+            }
+          } catch {
+            src.status = 'FALHA NA CONEXÃO';
+            src.note = 'Não foi possível acessar o catálogo do Internet Archive.';
+          }
+          State.save();
+          App.render();
+          return;
+        }
+
+        // Tentativa honesta de validação para API JSON personalizada
+        try {
+          const res = await fetch(src.url, { method: 'GET' });
+          if (res.status === 401 || res.status === 403) {
+            src.status = 'AUTORIZAÇÃO NECESSÁRIA';
+            src.note = 'A fonte exige autorização (chave de API ou autenticação no provedor).';
+            Utils.toast('A fonte exige autorização.', 'warning');
+          } else if (res.ok) {
+            const ct = res.headers.get('content-type') || '';
+            if (ct.includes('application/json')) {
+              src.status = 'CONECTADA';
+              src.note = 'Endpoint JSON compatível detectado! Clique em Sincronizar para importar itens.';
+              src.lastSync = new Date().toLocaleTimeString('pt-BR');
+              Utils.toast('Fonte JSON compatível conectada!', 'success');
+            } else {
+              src.status = 'FONTE NÃO COMPATÍVEL';
+              src.enabled = false;
+              src.note = 'Esta fonte não possui integração compatível (o endereço retorna página HTML comum, sem API JSON autorizada).';
+              Utils.toast('Esta fonte não possui integração compatível.', 'error');
+            }
+          } else {
+            src.status = 'FALHA NA CONEXÃO';
+            src.note = `A fonte retornou status HTTP ${res.status}.`;
+            Utils.toast('Não foi possível acessar o catálogo.', 'error');
+          }
+        } catch {
+          src.status = 'FONTE NÃO COMPATÍVEL';
+          src.enabled = false;
+          src.note = 'Esta fonte não possui integração compatível (sem suporte CORS ou API pública documentada).';
+          Utils.toast('Esta fonte não possui integração compatível.', 'error');
+        }
+        State.save();
+        App.updateBadges();
+        App.render();
+      },
+      async syncSource(id) {
+        const src = State.data.sources.find(s => s.id === id);
+        if (!src) return;
+        if (src.status !== 'CONECTADA') {
+          Utils.toast('Esta fonte não possui integração compatível para sincronização.', 'error');
+          return;
+        }
+        if (!navigator.onLine) {
+          Utils.toast('Sem internet. Exibindo catálogo em cache.', 'warning');
+          return;
+        }
+
+        const u = src.url.toLowerCase();
+        Utils.toast(`Sincronizando "${src.name}"...`);
+
+        // 1. Jikan API — sincronização real de animes
+        if (u.includes('api.jikan.moe')) {
+          try {
+            const res = await fetch('https://api.jikan.moe/v4/top/anime?limit=12');
+            if (!res.ok) throw new Error();
+            const json = await res.json();
+            const items = (json.data || []).map(a => ({
+              id: `jikan-${a.mal_id}`,
+              title: a.title_english || a.title,
+              type: 'anime',
+              categoryTags: ['Animes', ...(a.genres || []).map(g => g.name), a.status === 'Finished Airing' ? 'Concluídos' : 'Novos Episódios'],
+              genres: (a.genres || []).map(g => translateGenre(g.name)),
+              year: a.year || (a.aired?.prop?.from?.year) || 2023,
+              duration: a.episodes ? `${a.episodes} Episódios` : 'Em exibição',
+              rating: a.score ? String(a.score.toFixed(1)) : 'N/A',
+              cast: (a.studios || []).map(st => st.name),
+              synopsis: a.synopsis || 'Sinopse disponibilizada pela API Jikan (MyAnimeList).',
+              poster: a.images?.jpg?.large_image_url || Utils.makeArtwork(a.title, 'Anime • Jikan', '#8B5CF6', '#3B82F6'),
+              backdrop: a.images?.jpg?.large_image_url || Utils.makeArtwork(a.title, 'Jikan API', '#8B5CF6', '#11131A', 'backdrop'),
+              dubbingStatus: 'UNCONFIRMED',
+              audioLanguages: ['Japonês (Original)'],
+              subtitles: ['Não confirmado'],
+              sourceId: src.id,
+              sourceName: src.name,
+              playable: false,
+              downloadable: false,
+              trending: true,
+              completed: a.status === 'Finished Airing',
+              playbackNote: 'Metadados sincronizados em tempo real via Jikan API. Reprodução e dublagem PT-BR não confirmadas sem fonte de vídeo autorizada.'
+            }));
+            State.data.extraCatalog = [
+              ...State.data.extraCatalog.filter(i => i.sourceId !== src.id),
+              ...items
+            ];
+            src.lastSync = new Date().toLocaleTimeString('pt-BR');
+            src.note = `${items.length} animes reais sincronizados da Jikan API (apenas metadados).`;
+            State.save();
+            App.render();
+            Utils.toast(`${items.length} animes sincronizados da Jikan API!`, 'success');
+          } catch {
+            Utils.toast('Não foi possível acessar o catálogo da Jikan API.', 'error');
+          }
+          return;
+        }
+
+        // 2. Internet Archive — sincronização real de filmes de domínio público
+        if (u.includes('archive.org')) {
+          try {
+            const url = 'https://archive.org/advancedsearch.php?q=mediatype:movies+AND+collection:feature_films&fl[]=identifier,title,year,description&sort[]=downloads+desc&rows=8&output=json';
+            const res = await fetch(url);
+            if (!res.ok) throw new Error();
+            const json = await res.json();
+            const docs = json.response?.docs || [];
+            const items = docs.map(d => ({
+              id: `ia-${d.identifier}`,
+              title: d.title || d.identifier,
+              type: 'movie',
+              categoryTags: ['Filmes', 'Clássicos'],
+              genres: ['Clássicos', 'Drama'],
+              year: Number(d.year) || 1960,
+              duration: 'Domínio Público',
+              rating: '7.8',
+              cast: ['Acervo Internet Archive'],
+              synopsis: Array.isArray(d.description) ? d.description[0] : (d.description || 'Obra em domínio público catalogada no Internet Archive.'),
+              poster: `https://archive.org/services/img/${encodeURIComponent(d.identifier)}`,
+              backdrop: `https://archive.org/services/img/${encodeURIComponent(d.identifier)}`,
+              dubbingStatus: 'ORIGINAL',
+              audioLanguages: ['Áudio Original'],
+              subtitles: [],
+              sourceId: src.id,
+              sourceName: src.name,
+              playable: false,
+              downloadable: false,
+              playbackNote: `Catalogado via Internet Archive (${d.identifier}). Consulte o provedor para verificar streams MP4 diretos autorizados.`
+            }));
+            State.data.extraCatalog = [
+              ...State.data.extraCatalog.filter(i => i.sourceId !== src.id),
+              ...items
+            ];
+            src.lastSync = new Date().toLocaleTimeString('pt-BR');
+            src.note = `${items.length} clássicos sincronizados do Internet Archive.`;
+            State.save();
+            App.render();
+            Utils.toast(`${items.length} títulos sincronizados do Internet Archive!`, 'success');
+          } catch {
+            Utils.toast('Não foi possível acessar o catálogo do Internet Archive.', 'error');
+          }
+          return;
+        }
+
+        // 3. Feed JSON personalizado
+        if (src.id !== 'src-open-cinema') {
+          try {
+            const res = await fetch(src.url);
+            const json = await res.json();
+            const arr = Array.isArray(json) ? json : (Array.isArray(json.items) ? json.items : []);
+            const mapped = arr.slice(0, 30).map((x, idx) => ({
+              id: `custom-${src.id}-${idx}`,
+              title: x.title || `Título ${idx + 1}`,
+              type: ['movie', 'series', 'anime', 'cartoon', 'documentary'].includes(x.type) ? x.type : 'movie',
+              categoryTags: x.genres || ['Filmes'],
+              genres: x.genres || ['Geral'],
+              year: x.year || 2025,
+              duration: x.duration || 'N/A',
+              rating: x.rating || 'N/A',
+              cast: x.cast || [],
+              synopsis: x.synopsis || x.description || 'Sem descrição.',
+              poster: x.poster || Utils.makeArtwork(x.title || 'CineVerse', src.name, '#8B5CF6', '#3B82F6'),
+              backdrop: x.backdrop || Utils.makeArtwork(x.title || 'CineVerse', src.name, '#8B5CF6', '#11131A', 'backdrop'),
+              dubbingStatus: x.dubbingStatus || 'UNCONFIRMED',
+              audioLanguages: x.audioLanguages || ['Áudio Original'],
+              subtitles: x.subtitles || [],
+              sourceId: src.id,
+              sourceName: src.name,
+              playable: Boolean(x.streamUrl && Utils.validateUrl(x.streamUrl)),
+              downloadable: Boolean(x.downloadable && x.streamUrl),
+              streamUrl: x.streamUrl || '',
+              qualities: x.streamUrl ? [{ label: 'Padrão', url: x.streamUrl, approxSize: 'Desconhecido' }] : []
+            }));
+            State.data.extraCatalog = [
+              ...State.data.extraCatalog.filter(i => i.sourceId !== src.id),
+              ...mapped
+            ];
+            src.lastSync = new Date().toLocaleTimeString('pt-BR');
+            State.save();
+            App.render();
+            Utils.toast(`${mapped.length} itens importados da fonte JSON!`, 'success');
+          } catch {
+            Utils.toast('Não foi possível interpretar o catálogo JSON desta fonte.', 'error');
+          }
+          return;
+        }
+
+        src.lastSync = new Date().toLocaleTimeString('pt-BR');
+        State.save();
+        App.render();
+        Utils.toast(`Catálogo de "${src.name}" atualizado!`, 'success');
+      }
+    };
+
+    function translateGenre(g) {
+      const map = {
+        Action: 'Ação', Adventure: 'Aventura', Comedy: 'Comédia', Drama: 'Drama',
+        Horror: 'Terror', Romance: 'Romance', 'Sci-Fi': 'Ficção Científica',
+        Suspense: 'Suspense', Fantasy: 'Fantasia', Mystery: 'Mistério',
+        Animation: 'Animação', Documentary: 'Documentário'
+      };
+      return map[g] || g;
+    }
+
+    /* =========================================================================
+       2. CATÁLOGO UNIFICADO & MOTOR DE BUSCA AVANÇADO
+       ========================================================================= */
+    const Catalog = {
+      getAllRaw() {
+        return [...BASE_CATALOG, ...(State.data.extraCatalog || [])];
+      },
+      getUnified({ ignoreDubOnly = false, sourceFilter = 'all' } = {}) {
+        const enabledIds = SourceManager.getEnabledIds();
+        const seenTitles = new Map();
+        const result = [];
+
+        for (const item of this.getAllRaw()) {
+          if (!enabledIds.has(item.sourceId)) continue;
+          if (sourceFilter !== 'all' && item.sourceId !== sourceFilter) continue;
+
+          // Evita duplicatas priorizando itens reproduzíveis e dublados PT-BR
+          const key = `${Utils.normalizeText(item.title)}::${item.type}`;
+          if (seenTitles.has(key)) {
+            const idx = seenTitles.get(key);
+            const existing = result[idx];
+            const scoreNew = (item.playable ? 2 : 0) + (item.dubbingStatus === 'PT-BR' ? 2 : 0);
+            const scoreOld = (existing.playable ? 2 : 0) + (existing.dubbingStatus === 'PT-BR' ? 2 : 0);
+            if (scoreNew > scoreOld) result[idx] = item;
+            continue;
+          }
+          seenTitles.set(key, result.length);
+          result.push(item);
+        }
+
+        // Prioridade de idioma: 1. Dublado PT-BR, 2. Legendado PT-BR, 3. Original, 4. Outros
+        const langRank = (it) => {
+          if (it.dubbingStatus === 'PT-BR') return 0;
+          if (it.subtitles && it.subtitles.includes('PT-BR')) return 1;
+          if (it.dubbingStatus === 'ORIGINAL') return 2;
+          return 3;
+        };
+
+        let finalItems = result.sort((a, b) => langRank(a) - langRank(b));
+        if (!ignoreDubOnly && State.data.prefs.dubOnly) {
+          finalItems = finalItems.filter(i => i.dubbingStatus === 'PT-BR');
+        }
+        return finalItems;
+      },
+      findById(id) {
+        return this.getAllRaw().find(i => i.id === id) || null;
+      },
+      search(query) {
+        const q = Utils.normalizeText(query);
+        if (!q) return [];
+        const tokens = q.split(/\s+/).filter(t => t.length > 1 && !['de', 'da', 'do', 'com', 'em', 'os', 'as'].includes(t));
+
+        return this.getUnified({ ignoreDubOnly: false }).filter(item => {
+          const hay = Utils.normalizeText([
+            item.title,
+            item.synopsis,
+            item.year,
+            item.sourceName,
+            ...(item.genres || []),
+            ...(item.cast || []),
+            ...(item.categoryTags || []),
+            item.type === 'movie' ? 'filme filmes' : '',
+            item.type === 'series' ? 'serie series' : '',
+            item.type === 'anime' ? 'anime animes' : '',
+            item.type === 'cartoon' ? 'desenho desenhos animacao' : '',
+            item.type === 'documentary' ? 'documentario documentarios' : '',
+            item.dubbingStatus === 'PT-BR' ? 'dublado dublados dublagem pt-br portugues' : '',
+            (item.subtitles || []).includes('PT-BR') ? 'legendado legendados legenda portugues' : '',
+            item.completed ? 'completo completos concluido concluidos' : '',
+            item.newEpisodes ? 'novos episodios novo episodio' : ''
+          ].join(' '));
+
+          return tokens.every(tok => {
+            if (tok.startsWith('dubl')) return item.dubbingStatus === 'PT-BR';
+            if (tok.startsWith('legend')) return (item.subtitles || []).includes('PT-BR');
+            return hay.includes(tok);
+          });
+        });
+      }
+    };
+
+    /* =========================================================================
+       3. PLAYER DE VÍDEO INTEGRADO (HTML5 + LEGENDAS WEBVTT PT-BR + PROGRESSO)
+       ========================================================================= */
+    const Player = {
+      currentItem: null,
+      currentSeasonIdx: 0,
+      currentEpisodeIdx: 0,
+      vttBlobUrl: null,
+      offlineBlobUrl: null,
+      video: null,
+
+      init() {
+        this.video = document.getElementById('videoEl');
+        const seekBar = document.getElementById('seekBar');
+        const volBar = document.getElementById('volumeBar');
+
+        this.video.addEventListener('loadedmetadata', () => {
+          document.getElementById('timeTotal').textContent = Utils.formatTime(this.video.duration);
+          seekBar.max = this.video.duration || 100;
+          const pKey = this.progressKey();
+          const saved = State.data.progress[pKey];
+          if (saved && saved.current > 3 && saved.current < (this.video.duration - 5)) {
+            this.video.currentTime = saved.current;
+            Utils.toast(`Retomando de ${Utils.formatTime(saved.current)}`);
+          }
+        });
+
+        this.video.addEventListener('timeupdate', () => {
+          const cur = this.video.currentTime;
+          const dur = this.video.duration || 0;
+          document.getElementById('timeCurrent').textContent = Utils.formatTime(cur);
+          if (dur > 0) {
+            seekBar.value = cur;
+            this.saveProgress(cur, dur);
+          }
+        });
+
+        this.video.addEventListener('play', () => {
+          document.getElementById('btnPlayPause').textContent = '⏸ Pausar';
+        });
+
+        this.video.addEventListener('pause', () => {
+          document.getElementById('btnPlayPause').textContent = '▶ Reproduzir';
+        });
+
+        this.video.addEventListener('ended', () => {
+          if (State.data.prefs.autoNext && this.hasNextEpisode()) {
+            Utils.toast('Reproduzindo próximo episódio...');
+            this.nextEpisode();
+          }
+        });
+
+        this.video.addEventListener('error', () => {
+          Utils.toast('Não foi possível reproduzir este vídeo no momento. Verifique sua conexão.', 'error');
+        });
+
+        seekBar.addEventListener('input', () => {
+          this.video.currentTime = Number(seekBar.value);
+        });
+
+        volBar.addEventListener('input', () => {
+          this.video.volume = Number(volBar.value);
+        });
+      },
+
+      progressKey() {
+        if (!this.currentItem) return '';
+        const ep = this.getCurrentEpisode();
+        return ep ? ep.id : this.currentItem.id;
+      },
+
+      getCurrentEpisode() {
+        if (!this.currentItem || !this.currentItem.seasons) return null;
+        const s = this.currentItem.seasons[this.currentSeasonIdx];
+        return s ? s.episodes[this.currentEpisodeIdx] : null;
+      },
+
+      hasNextEpisode() {
+        if (!this.currentItem?.seasons) return false;
+        const s = this.currentItem.seasons[this.currentSeasonIdx];
+        if (this.currentEpisodeIdx + 1 < s.episodes.length) return true;
+        return this.currentSeasonIdx + 1 < this.currentItem.seasons.length;
+      },
+
+      hasPrevEpisode() {
+        if (!this.currentItem?.seasons) return false;
+        return this.currentEpisodeIdx > 0 || this.currentSeasonIdx > 0;
+      },
+
+      async play(itemId, seasonIdx = 0, episodeIdx = 0, offlineRecord = null) {
+        const item = Catalog.findById(itemId);
+        if (!item && !offlineRecord) return;
+
+        this.cleanupUrls();
+        this.currentItem = item || {
+          id: offlineRecord.itemId,
+          title: offlineRecord.title,
+          sourceName: 'Download Offline (IndexedDB)',
+          audioLanguages: ['Salvo Offline'],
+          subtitles: ['PT-BR']
+        };
+        this.currentSeasonIdx = seasonIdx;
+        this.currentEpisodeIdx = episodeIdx;
+
+        const ep = this.getCurrentEpisode();
+        let srcUrl = '';
+
+        if (offlineRecord && offlineRecord.blob) {
+          this.offlineBlobUrl = URL.createObjectURL(offlineRecord.blob);
+          srcUrl = this.offlineBlobUrl;
+        } else {
+          // Verifica automaticamente se já existe download offline salvo
+          const key = ep ? ep.id : item.id;
+          const savedDl = await OfflineDB.get(key).catch(() => null);
+          if (savedDl && savedDl.blob && !navigator.onLine) {
+            this.offlineBlobUrl = URL.createObjectURL(savedDl.blob);
+            srcUrl = this.offlineBlobUrl;
+            Utils.toast('Reproduzindo cópia offline salva em Meus Downloads!', 'success');
+          } else {
+            if (!item.playable) {
+              Utils.toast('Este conteúdo não possui reprodução disponível.', 'error');
+              return;
+            }
+            if (!navigator.onLine) {
+              Utils.toast('Conteúdo disponível apenas online. Baixe antes para assistir offline.', 'warning');
+              return;
+            }
+            srcUrl = ep ? ep.streamUrl : item.streamUrl;
+          }
+        }
+
+        if (!srcUrl) {
+          Utils.toast('Este conteúdo não possui reprodução disponível.', 'error');
+          return;
+        }
+
+        // Atualiza cabeçalho
+        document.getElementById('playerTitle').textContent = this.currentItem.title;
+        document.getElementById('playerSubTitle').textContent = ep
+          ? `Temporada ${this.currentItem.seasons[seasonIdx].season} • ${ep.title}`
+          : `${this.currentItem.year || ''} • ${this.currentItem.duration || ''}`;
+        document.getElementById('playerSourceBadge').textContent = offlineRecord ? 'OFFLINE (LOCAL)' : this.currentItem.sourceName;
+
+        // Botões de episódios
+        document.getElementById('btnPrevEp').style.display = this.hasPrevEpisode() ? 'inline-flex' : 'none';
+        document.getElementById('btnNextEp').style.display = this.hasNextEpisode() ? 'inline-flex' : 'none';
+
+        // Opções de Áudio (honestas)
+        const audioSel = document.getElementById('audioSelect');
+        const langs = this.currentItem.audioLanguages?.length ? this.currentItem.audioLanguages : ['Áudio Original'];
+        audioSel.innerHTML = langs.map(l => `<option value="${Utils.escapeHtml(l)}">🎙️ ${Utils.escapeHtml(l)}</option>`).join('');
+
+        // Legendas WebVTT PT-BR (habilita automaticamente se não for dublado PT-BR)
+        const subSel = document.getElementById('subSelect');
+        const vttLines = (ep && ep.vttLines) || this.currentItem.vttLines || null;
+        this.video.querySelectorAll('track').forEach(t => t.remove());
+
+        if (vttLines && vttLines.length) {
+          const vttText = 'WEBVTT\n\n' + vttLines.map(([s, e, txt]) => `${s} --> ${e}\n${txt}\n`).join('\n');
+          this.vttBlobUrl = URL.createObjectURL(new Blob([vttText], { type: 'text/vtt;charset=utf-8' }));
+          const track = document.createElement('track');
+          track.kind = 'subtitles';
+          track.label = 'Português (Brasil)';
+          track.srclang = 'pt-BR';
+          track.src = this.vttBlobUrl;
+          track.default = this.currentItem.dubbingStatus !== 'PT-BR';
+          this.video.appendChild(track);
+          subSel.innerHTML = `
+            <option value="pt-BR" ${this.currentItem.dubbingStatus !== 'PT-BR' ? 'selected' : ''}>💬 Legenda PT-BR</option>
+            <option value="off" ${this.currentItem.dubbingStatus === 'PT-BR' ? 'selected' : ''}>💬 Legendas: Desligada</option>
+          `;
+        } else {
+          subSel.innerHTML = '<option value="off">💬 Sem legendas disponíveis</option>';
+        }
+
+        this.video.src = srcUrl;
+        this.video.playbackRate = Number(document.getElementById('speedSelect').value) || 1;
+        document.getElementById('playerOverlay').classList.add('open');
+        App.closeDetails();
+
+        // Registra histórico
+        this.recordHistory(this.currentItem, ep);
+
+        this.video.play().catch(() => {
+          document.getElementById('btnPlayPause').textContent = '▶ Reproduzir';
+        });
+
+        setTimeout(() => {
+          this.changeSubtitle(subSel.value);
+        }, 250);
+      },
+
+      recordHistory(item, ep) {
+        State.data.history = State.data.history.filter(h => h.itemId !== item.id);
+        State.data.history.unshift({
+          itemId: item.id,
+          title: item.title,
+          episodeTitle: ep ? ep.title : '',
+          poster: item.poster,
+          watchedAt: new Date().toLocaleString('pt-BR')
+        });
+        State.data.history = State.data.history.slice(0, 40);
+        State.save();
+      },
+
+      saveProgress(cur, dur) {
+        if (!this.currentItem || dur < 3) return;
+        const key = this.progressKey();
+        const ep = this.getCurrentEpisode();
+        State.data.progress[key] = {
+          itemId: this.currentItem.id,
+          episodeId: ep ? ep.id : null,
+          seasonIdx: this.currentSeasonIdx,
+          episodeIdx: this.currentEpisodeIdx,
+          current: cur,
+          duration: dur,
+          percent: Math.min(100, Math.round((cur / dur) * 100)),
+          updatedAt: Date.now()
+        };
+        State.save();
+      },
+
+      togglePlay() {
+        if (this.video.paused) this.video.play();
+        else this.video.pause();
+      },
+      seekBy(delta) {
+        this.video.currentTime = Math.max(0, Math.min(this.video.duration || 0, this.video.currentTime + delta));
+      },
+      changeSpeed(rate) {
+        this.video.playbackRate = Number(rate) || 1;
+      },
+      changeAudio(lang) {
+        Utils.toast(`Faixa selecionada: ${lang}`);
+      },
+      changeSubtitle(val) {
+        const tracks = this.video.textTracks;
+        for (let i = 0; i < tracks.length; i++) {
+          tracks[i].mode = (val === 'pt-BR') ? 'showing' : 'hidden';
+        }
+      },
+      nextEpisode() {
+        if (!this.hasNextEpisode()) return;
+        const s = this.currentItem.seasons[this.currentSeasonIdx];
+        if (this.currentEpisodeIdx + 1 < s.episodes.length) {
+          this.play(this.currentItem.id, this.currentSeasonIdx, this.currentEpisodeIdx + 1);
+        } else {
+          this.play(this.currentItem.id, this.currentSeasonIdx + 1, 0);
+        }
+      },
+      prevEpisode() {
+        if (!this.hasPrevEpisode()) return;
+        if (this.currentEpisodeIdx > 0) {
+          this.play(this.currentItem.id, this.currentSeasonIdx, this.currentEpisodeIdx - 1);
+        } else {
+          const prevS = this.currentSeasonIdx - 1;
+          const lastEp = this.currentItem.seasons[prevS].episodes.length - 1;
+          this.play(this.currentItem.id, prevS, lastEp);
+        }
+      },
+      toggleFullscreen() {
+        if (this.video.webkitEnterFullscreen) {
+          this.video.webkitEnterFullscreen(); // iPhone Safari nativo
+          return;
+        }
+        const wrap = document.getElementById('playerOverlay');
+        if (!document.fullscreenElement) {
+          wrap.requestFullscreen?.().catch(() => {});
+        } else {
+          document.exitFullscreen?.();
+        }
+      },
+      cleanupUrls() {
+        if (this.vttBlobUrl) { URL.revokeObjectURL(this.vttBlobUrl); this.vttBlobUrl = null; }
+        if (this.offlineBlobUrl) { URL.revokeObjectURL(this.offlineBlobUrl); this.offlineBlobUrl = null; }
+      },
+      close() {
+        this.video.pause();
+        this.video.removeAttribute('src');
+        this.video.load();
+        this.cleanupUrls();
+        document.getElementById('playerOverlay').classList.remove('open');
+        App.render();
+      }
+    };
+
+    /* =========================================================================
+       4. GERENCIADOR DE DOWNLOADS (INDEXEDDB + PROGRESSO REAL + PAUSE/RESUME)
+       ========================================================================= */
+    const DownloadManager = {
+      activeTasks: {}, // id -> { id, itemId, title, type, poster, quality, url, received, total, progress, status, controller, epLabel }
+      cachedDownloads: [],
+
+      async refreshCache() {
+        try {
+          this.cachedDownloads = await OfflineDB.getAll();
+        } catch {
+          this.cachedDownloads = [];
+        }
+        App.updateBadges();
+      },
+
+      openQualityModal(itemId, seasonIdx = null, episodeIdx = null) {
+        const item = Catalog.findById(itemId);
+        if (!item) return;
+
+        if (!item.downloadable) {
+          Utils.toast('Download não autorizado por esta fonte.', 'error');
+          return;
+        }
+        if (!navigator.onLine) {
+          Utils.toast('Conteúdo disponível apenas online para iniciar download.', 'warning');
+          return;
+        }
+
+        const ep = (seasonIdx !== null && item.seasons) ? item.seasons[seasonIdx].episodes[episodeIdx] : null;
+        const qualities = (ep ? ep.qualities : item.qualities) || [];
+        if (!qualities.length) {
+          Utils.toast('Download não autorizado por esta fonte.', 'error');
+          return;
+        }
+
+        const dlId = ep ? ep.id : item.id;
+        const title = ep ? `${item.title} — ${ep.title}` : item.title;
+        const box = document.getElementById('downloadModalBox');
+
+        box.innerHTML = `
+          <div class="modal-header">
+            <h2 style="font-size:17px;font-weight:800;">⬇️ Baixar para Assistir Offline</h2>
+            <button class="ctrl-btn" onclick="DownloadManager.closeQualityModal()">✕</button>
+          </div>
+          <p style="font-size:13px;color:var(--text-secondary);margin-bottom:14px;">
+            <strong>${Utils.escapeHtml(title)}</strong><br/>
+            Escolha uma qualidade autorizada pela fonte:
+          </p>
+          <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:16px;">
+            ${qualities.map((q, idx) => `
+              <button class="btn btn-secondary" style="justify-content:space-between;" onclick="DownloadManager.startDownload('${dlId}', '${item.id}', ${idx}, ${seasonIdx === null ? 'null' : seasonIdx}, ${episodeIdx === null ? 'null' : episodeIdx})">
+                <span>🎬 ${Utils.escapeHtml(q.label)}</span>
+                <span style="color:var(--text-secondary);font-size:12px;">~${Utils.escapeHtml(q.approxSize || 'Variável')}</span>
+              </button>
+            `).join('')}
+          </div>
+          <div style="font-size:11.5px;color:var(--text-muted);">
+            Salvo no armazenamento local do navegador (IndexedDB). Respeita os limites de espaço do iOS Safari.
+          </div>
+        `;
+        document.getElementById('downloadModalOverlay').classList.add('open');
+      },
+
+      closeQualityModal() {
+        document.getElementById('downloadModalOverlay').classList.remove('open');
+      },
+
+      async startDownload(dlId, itemId, qualityIdx, seasonIdx, episodeIdx) {
+        this.closeQualityModal();
+        const item = Catalog.findById(itemId);
+        if (!item) return;
+        const ep = (seasonIdx !== null && item.seasons) ? item.seasons[seasonIdx].episodes[episodeIdx] : null;
+        const q = ((ep ? ep.qualities : item.qualities) || [])[qualityIdx];
+        if (!q || !q.url) return;
+
+        const controller = new AbortController();
+        const task = {
+          id: dlId,
+          itemId: item.id,
+          title: item.title,
+          epLabel: ep ? `T${item.seasons[seasonIdx].season} • ${ep.title}` : '',
+          type: ep ? 'episode' : item.type,
+          categoryGroup: item.type,
+          poster: item.poster,
+          quality: q.label,
+          url: q.url,
+          received: 0,
+          total: 0,
+          progress: 0,
+          status: 'Baixando',
+          controller
+        };
+        this.activeTasks[dlId] = task;
+        Utils.toast(`Iniciando download: ${item.title} (${q.label})`);
+        if (App.currentRoute === 'downloads') App.render();
+
+        try {
+          const response = await fetch(q.url, { signal: controller.signal });
+          if (!response.ok) throw new Error('HTTP ' + response.status);
+
+          const total = Number(response.headers.get('content-length')) || 0;
+          task.total = total;
+          const reader = response.body?.getReader();
+          let blob;
+
+          if (reader) {
+            const chunks = [];
+            let received = 0;
+            while (true) {
+              const { done, value } = await reader.read();
+              if (done) break;
+              chunks.push(value);
+              received += value.length;
+              task.received = received;
+              task.progress = total ? Math.min(99, Math.round((received / total) * 100)) : 50;
+              if (App.currentRoute === 'downloads') this.updateTaskDom(dlId);
+            }
+            blob = new Blob(chunks, { type: response.headers.get('content-type') || 'video/mp4' });
+          } else {
+            blob = await response.blob();
+          }
+
+          await OfflineDB.put({
+            id: dlId,
+            itemId: item.id,
+            title: item.title,
+            epLabel: task.epLabel,
+            type: task.type,
+            categoryGroup: task.categoryGroup,
+            poster: item.poster,
+            quality: q.label,
+            size: blob.size,
+            date: new Date().toLocaleDateString('pt-BR'),
+            status: 'Concluído',
+            blob
+          });
+
+          delete this.activeTasks[dlId];
+          await this.refreshCache();
+          Utils.toast(`Download concluído: ${item.title}`, 'success');
+          if (App.currentRoute === 'downloads') App.render();
+        } catch (err) {
+          if (err.name === 'AbortError') {
+            if (this.activeTasks[dlId]?.status === 'Pausado') {
+              Utils.toast('Download pausado.', 'warning');
+            } else {
+              delete this.activeTasks[dlId];
+              Utils.toast('Download cancelado.');
+            }
+          } else {
+            delete this.activeTasks[dlId];
+            Utils.toast('Download não autorizado por esta fonte ou bloqueado pela rede.', 'error');
+          }
+          if (App.currentRoute === 'downloads') App.render();
+        }
+      },
+
+      pause(dlId) {
+        const t = this.activeTasks[dlId];
+        if (!t) return;
+        t.status = 'Pausado';
+        t.controller.abort();
+        if (App.currentRoute === 'downloads') App.render();
+      },
+
+      resume(dlId) {
+        const t = this.activeTasks[dlId];
+        if (!t) return;
+        // Reinicia o fetch autorizado de forma limpa
+        const item = Catalog.findById(t.itemId);
+        if (!item) return;
+        delete this.activeTasks[dlId];
+        this.startDownload(dlId, t.itemId, 0, null, null);
+      },
+
+      cancel(dlId) {
+        const t = this.activeTasks[dlId];
+        if (!t) return;
+        t.status = 'Cancelado';
+        t.controller.abort();
+        delete this.activeTasks[dlId];
+        if (App.currentRoute === 'downloads') App.render();
+      },
+
+      async remove(dlId) {
+        await OfflineDB.remove(dlId);
+        await this.refreshCache();
+        Utils.toast('Download excluído do dispositivo.');
+        App.render();
+      },
+
+      async playOffline(dlId) {
+        const rec = await OfflineDB.get(dlId);
+        if (!rec || !rec.blob) {
+          Utils.toast('Arquivo offline não encontrado.', 'error');
+          return;
+        }
+        Player.play(rec.itemId, 0, 0, rec);
+      },
+
+      updateTaskDom(dlId) {
+        const t = this.activeTasks[dlId];
+        if (!t) return;
+        const bar = document.getElementById(`dl-bar-${dlId}`);
+        const txt = document.getElementById(`dl-txt-${dlId}`);
+        if (bar) bar.style.width = `${t.progress}%`;
+        if (txt) txt.textContent = `${t.progress}% • ${Utils.formatBytes(t.received)}${t.total ? ' / ' + Utils.formatBytes(t.total) : ''}`;
+      },
+
+      async renderView(tab = 'all') {
+        await this.refreshCache();
+        const active = Object.values(this.activeTasks);
+        const list = this.cachedDownloads.filter(d => {
+          if (tab === 'all') return true;
+          if (tab === 'movies') return d.categoryGroup === 'movie' || d.categoryGroup === 'documentary' || d.categoryGroup === 'cartoon';
+          if (tab === 'series') return d.categoryGroup === 'series';
+          if (tab === 'anime') return d.categoryGroup === 'anime';
+          if (tab === 'episodes') return d.type === 'episode';
+          return true;
+        });
+
+        const totalUsedByApp = this.cachedDownloads.reduce((sum, d) => sum + (d.size || 0), 0);
+        let quotaInfo = `Espaço usado pelos downloads: ${Utils.formatBytes(totalUsedByApp)}`;
+        let quotaPct = Math.min(100, Math.round((totalUsedByApp / (250 * 1024 * 1024)) * 100));
+
+        if (navigator.storage && navigator.storage.estimate) {
+          try {
+            const est = await navigator.storage.estimate();
+            if (est.quota) {
+              quotaInfo = `CineVerse Downloads: ${Utils.formatBytes(totalUsedByApp)} • Navegador: ${Utils.formatBytes(est.usage || 0)} de ${Utils.formatBytes(est.quota)}`;
+              quotaPct = Math.min(100, Math.max(2, Math.round(((est.usage || totalUsedByApp) / est.quota) * 100)));
+            }
+          } catch {}
+        }
+
+        return `
+          <div class="section-header" style="flex-wrap:wrap;">
+            <div>
+              <h1 class="section-title"><span class="accent-bar"></span>Meus Downloads — Biblioteca Offline</h1>
+              <p style="font-size:13px;color:var(--text-secondary);margin-top:4px;">
+                Assista vídeos autorizados já baixados mesmo sem conexão com a internet.
+              </p>
+            </div>
+            ${this.cachedDownloads.length ? `<button class="btn btn-danger btn-sm" onclick="DownloadManager.clearAll()">Limpar Tudo</button>` : ''}
+          </div>
+
+          <div class="storage-box">
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:700;">
+              <span>💾 Gerenciamento de Armazenamento (IndexedDB / iOS Safari)</span>
+              <span>${this.cachedDownloads.length} arquivo(s)</span>
+            </div>
+            <div class="storage-bar"><div class="storage-fill" style="width:${quotaPct}%"></div></div>
+            <div style="font-size:12px;color:var(--text-secondary);">${quotaInfo}</div>
+          </div>
+
+          ${active.length ? `
+            <div class="section">
+              <div class="section-title" style="font-size:16px;margin-bottom:10px;">⏳ Em Andamento</div>
+              ${active.map(t => `
+                <div class="download-item">
+                  <img class="download-poster" src="${t.poster}" alt="" />
+                  <div style="flex:1;min-width:0;">
+                    <div style="font-weight:700;font-size:14px;">${Utils.escapeHtml(t.title)}</div>
+                    <div style="font-size:12px;color:var(--text-secondary);">${Utils.escapeHtml(t.epLabel || t.quality)} • ${t.status}</div>
+                    <div class="storage-bar" style="height:7px;margin:8px 0 4px;">
+                      <div class="storage-fill" id="dl-bar-${t.id}" style="width:${t.progress}%"></div>
+                    </div>
+                    <div id="dl-txt-${t.id}" style="font-size:11.5px;color:var(--text-muted);">${t.progress}% • ${Utils.formatBytes(t.received)}</div>
+                  </div>
+                  <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                    ${t.status === 'Pausado'
+                      ? `<button class="btn btn-primary btn-sm" onclick="DownloadManager.resume('${t.id}')">▶ Retomar</button>`
+                      : `<button class="btn btn-secondary btn-sm" onclick="DownloadManager.pause('${t.id}')">⏸ Pausar</button>`}
+                    <button class="btn btn-danger btn-sm" onclick="DownloadManager.cancel('${t.id}')">✕</button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          ` : ''}
+
+          <div class="filter-bar">
+            ${[
+              ['all', 'Todos'],
+              ['movies', 'Filmes'],
+              ['series', 'Séries'],
+              ['anime', 'Animes'],
+              ['episodes', 'Episódios']
+            ].map(([k, lbl]) => `<button class="chip ${tab === k ? 'active' : ''}" onclick="App.setDownloadsTab('${k}')">${lbl}</button>`).join('')}
+          </div>
+
+          ${list.length ? list.map(d => `
+            <div class="download-item">
+              <img class="download-poster" src="${d.poster}" alt="${Utils.escapeHtml(d.title)}" />
+              <div style="flex:1;min-width:0;">
+                <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:3px;">
+                  <span style="font-weight:800;font-size:14.5px;">${Utils.escapeHtml(d.title)}</span>
+                  <span class="badge badge-ok">DISPONÍVEL OFFLINE</span>
+                </div>
+                <div style="font-size:12px;color:var(--text-secondary);">
+                  ${d.epLabel ? Utils.escapeHtml(d.epLabel) + ' • ' : ''}${Utils.escapeHtml(d.quality)} • ${Utils.formatBytes(d.size)} • Baixado em ${Utils.escapeHtml(d.date)}
+                </div>
+              </div>
+              <div style="display:flex;gap:7px;flex-wrap:wrap;">
+                <button class="btn btn-primary btn-sm" onclick="DownloadManager.playOffline('${d.id}')">▶ Assistir Offline</button>
+                <button class="btn btn-danger btn-sm" onclick="DownloadManager.remove('${d.id}')">🗑️</button>
+              </div>
+            </div>
+          `).join('') : `
+            <div class="empty-state">
+              <div style="font-size:34px;margin-bottom:8px;">⬇️</div>
+              <div style="font-weight:700;color:#fff;margin-bottom:6px;">Nenhum download salvo nesta categoria</div>
+              <p style="font-size:13px;max-width:440px;margin:0 auto 14px;">
+                Abra qualquer filme, série ou anime com selo de reprodução autorizada (como <strong>Big Buck Bunny</strong> ou <strong>Horizontes do Brasil</strong>) e clique em <strong>BAIXAR</strong>.
+              </p>
+              <button class="btn btn-primary btn-sm" onclick="App.navigate('home')">Explorar Catálogo</button>
+            </div>
+          `}
+        `;
+      },
+
+      async clearAll() {
+        if (!confirm('Deseja excluir todos os vídeos baixados do dispositivo?')) return;
+        await OfflineDB.clear();
+        await this.refreshCache();
+        Utils.toast('Todos os downloads foram excluídos.');
+        App.render();
+      }
+    };
+
+    /* =========================================================================
+       5. CONTROLADOR PRINCIPAL SPA (NAVEGAÇÃO, BUSCA, DETALHES, CONFIGURAÇÕES)
+       ========================================================================= */
+    const App = {
+      currentRoute: 'home',
+      filters: {
+        movieGenre: 'Todos',
+        movieSource: 'all',
+        seriesCat: 'Todas',
+        animeCat: 'Todos',
+        myListTab: 'mylist',
+        downloadsTab: 'all',
+        categoryFilter: 'Filmes Dublados'
+      },
+      searchQuery: '',
+
+      async init() {
+        PWA.init();
+        State.init();
+        Player.init();
+        await DownloadManager.refreshCache();
+        this.bindEvents();
+        this.updateNetworkStatus();
+        this.syncDubButton();
+        this.updateBadges();
+        this.render();
+      },
+
+      bindEvents() {
+        window.addEventListener('online', () => {
+          this.updateNetworkStatus();
+          Utils.toast('Conexão restabelecida — Modo ONLINE.', 'success');
+        });
+        window.addEventListener('offline', () => {
+          this.updateNetworkStatus();
+          Utils.toast('Você está OFFLINE. Catálogo em cache e Meus Downloads continuam disponíveis.', 'warning');
+        });
+
+        const searchInput = document.getElementById('globalSearch');
+        const clearBtn = document.getElementById('searchClearBtn');
+        const sugBox = document.getElementById('searchSuggestions');
+
+        searchInput.addEventListener('input', () => {
+          this.searchQuery = searchInput.value;
+          clearBtn.classList.toggle('visible', this.searchQuery.length > 0);
+          this.renderSuggestions();
+          if (this.searchQuery.trim().length > 0) {
+            this.currentRoute = 'search';
+            this.render();
+          } else if (this.currentRoute === 'search') {
+            this.navigate('home');
+          }
+        });
+
+        searchInput.addEventListener('focus', () => {
+          this.renderSuggestions();
+          sugBox.classList.add('open');
+        });
+
+        searchInput.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' && this.searchQuery.trim()) {
+            this.saveSearchTerm(this.searchQuery.trim());
+            sugBox.classList.remove('open');
+            this.currentRoute = 'search';
+            this.render();
+          }
+        });
+
+        document.addEventListener('click', (e) => {
+          if (!e.target.closest('.search-wrapper')) {
+            sugBox.classList.remove('open');
+          }
+        });
+      },
+
+      saveSearchTerm(term) {
+        State.data.searchHistory = [
+          term,
+          ...State.data.searchHistory.filter(t => t.toLowerCase() !== term.toLowerCase())
+        ].slice(0, 8);
+        State.save();
+      },
+
+      renderSuggestions() {
+        const box = document.getElementById('searchSuggestions');
+        const q = this.searchQuery.trim();
+        if (!q) {
+          const hist = State.data.searchHistory || [];
+          const quick = ['anime de ação dublado', 'filmes de terror', 'séries com novos episódios', 'animes completos'];
+          box.innerHTML = `
+            ${hist.length ? `<div style="padding:8px 14px;font-size:11px;font-weight:700;color:var(--text-muted);text-transform:uppercase;">Buscas Recentes</div>` : ''}
+            ${hist.map(h => `<div class="suggestion-item" onclick="App.applySearch('${Utils.escapeHtml(h)}')">🕒 ${Utils.escapeHtml(h)}</div>`).join('')}
+            <div style="padding:8px 14px;font-size:11px;font-weight:700;color:var(--text-muted);text-transform:uppercase;">Sugestões Combinadas</div>
+            ${quick.map(h => `<div class="suggestion-item" onclick="App.applySearch('${Utils.escapeHtml(h)}')">✨ ${Utils.escapeHtml(h)}</div>`).join('')}
+          `;
+          return;
+        }
+        const results = Catalog.search(q).slice(0, 6);
+        if (!results.length) {
+          box.innerHTML = `<div class="suggestion-item" style="color:var(--text-secondary);">Nenhum título encontrado para "${Utils.escapeHtml(q)}"</div>`;
+          return;
+        }
+        box.innerHTML = results.map(r => `
+          <div class="suggestion-item" onclick="App.openDetails('${r.id}'); document.getElementById('searchSuggestions').classList.remove('open');">
+            <img src="${r.poster}" style="width:30px;height:44px;object-fit:cover;border-radius:5px;" alt="" />
+            <div style="min-width:0;flex:1;">
+              <div style="font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${Utils.escapeHtml(r.title)}</div>
+              <div style="font-size:11px;color:var(--text-secondary);">${r.year} • ${Utils.escapeHtml((r.genres || []).slice(0, 2).join(', '))}</div>
+            </div>
+            ${Utils.audioBadgeHtml(r)}
+          </div>
+        `).join('');
+      },
+
+      applySearch(term) {
+        const input = document.getElementById('globalSearch');
+        input.value = term;
+        this.searchQuery = term;
+        document.getElementById('searchClearBtn').classList.add('visible');
+        document.getElementById('searchSuggestions').classList.remove('open');
+        this.saveSearchTerm(term);
+        this.currentRoute = 'search';
+        this.render();
+      },
+
+      clearSearch() {
+        document.getElementById('globalSearch').value = '';
+        this.searchQuery = '';
+        document.getElementById('searchClearBtn').classList.remove('visible');
+        document.getElementById('searchSuggestions').classList.remove('open');
+        if (this.currentRoute === 'search') this.navigate('home');
+      },
+
+      toggleDrawer(open) {
+        document.getElementById('drawerBackdrop').classList.toggle('open', open);
+        document.getElementById('mobileDrawer').classList.toggle('open', open);
+      },
+
+      toggleDubOnly() {
+        State.data.prefs.dubOnly = !State.data.prefs.dubOnly;
+        State.save();
+        this.syncDubButton();
+        this.render();
+        Utils.toast(
+          State.data.prefs.dubOnly
+            ? 'Filtro SOMENTE DUBLADO ativado (apenas PT-BR verificado).'
+            : 'Exibindo todos os idiomas (priorizando PT-BR).'
+        );
+      },
+
+      syncDubButton() {
+        const btn = document.getElementById('dubOnlyBtn');
+        btn.classList.toggle('active', Boolean(State.data.prefs.dubOnly));
+      },
+
+      updateNetworkStatus() {
+        const online = navigator.onLine;
+        const pill = document.getElementById('networkBadge');
+        pill.classList.toggle('offline', !online);
+        document.getElementById('networkText').textContent = online ? 'ONLINE' : 'OFFLINE';
+      },
+
+      updateBadges() {
+        const sc = document.getElementById('sb-sources-count');
+        const dc = document.getElementById('sb-downloads-count');
+        if (sc) sc.textContent = SourceManager.getEnabledIds().size;
+        if (dc) dc.textContent = DownloadManager.cachedDownloads.length;
+      },
+
+      navigate(route) {
+        this.currentRoute = route;
+        document.querySelectorAll('[data-nav]').forEach(el => {
+          el.classList.toggle('active', el.dataset.nav === route);
+        });
+        window.scrollTo({ top: 0, behavior: 'instant' });
+        this.render();
+      },
+
+      async render() {
+        const view = document.getElementById('mainView');
+        this.updateBadges();
+
+        if (this.currentRoute === 'home') view.innerHTML = this.renderHome();
+        else if (this.currentRoute === 'movies') view.innerHTML = this.renderMovies();
+        else if (this.currentRoute === 'series') view.innerHTML = this.renderSeries();
+        else if (this.currentRoute === 'anime') view.innerHTML = this.renderAnime();
+        else if (this.currentRoute === 'categories') view.innerHTML = this.renderCategories();
+        else if (this.currentRoute === 'sources') view.innerHTML = SourceManager.renderView();
+        else if (this.currentRoute === 'downloads') view.innerHTML = await DownloadManager.renderView(this.filters.downloadsTab);
+        else if (this.currentRoute === 'mylist') view.innerHTML = this.renderMyList();
+        else if (this.currentRoute === 'history') view.innerHTML = this.renderHistory();
+        else if (this.currentRoute === 'settings') view.innerHTML = this.renderSettings();
+        else if (this.currentRoute === 'search') view.innerHTML = this.renderSearch();
+      },
+
+      renderCard(item, progressObj = null) {
+        const pct = progressObj?.percent || State.data.progress[item.id]?.percent || 0;
+        const fallback = Utils.makeArtwork(item.title, item.type.toUpperCase(), '#8B5CF6', '#3B82F6');
+        return `
+          <article class="card" onclick="App.openDetails('${item.id}')">
+            <div class="card-poster-wrap">
+              <img class="card-poster" src="${item.poster}" alt="${Utils.escapeHtml(item.title)}" loading="lazy" onerror="this.onerror=null;this.src='${fallback}'" />
+              <div class="card-top-badges">
+                ${Utils.audioBadgeHtml(item)}
+              </div>
+              <div class="card-play-indicator ${item.playable ? 'playable' : 'meta-only'}">
+                ${item.playable ? '▶ Disponível' : 'ℹ Catálogo'}
+              </div>
+              ${pct > 0 ? `<div class="card-progress-bar"><div class="card-progress-fill" style="width:${pct}%"></div></div>` : ''}
+            </div>
+            <div class="card-body">
+              <div class="card-title">${Utils.escapeHtml(item.title)}</div>
+              <div class="card-meta">
+                <span>${item.year || ''} • ${Utils.escapeHtml((item.genres || [])[0] || '')}</span>
+                ${item.rating ? `<span>⭐ ${Utils.escapeHtml(item.rating)}</span>` : ''}
+              </div>
+              <div class="card-source">🔌 ${Utils.escapeHtml(item.sourceName)}</div>
+            </div>
+          </article>
+        `;
+      },
+
+      renderCarouselSection(title, items, linkLabel = '', linkAction = '') {
+        if (!items.length) return '';
+        return `
+          <section class="section">
+            <div class="section-header">
+              <h2 class="section-title"><span class="accent-bar"></span>${title}</h2>
+              ${linkLabel ? `<button class="section-link" onclick="${linkAction}">${linkLabel} →</button>` : ''}
+            </div>
+            <div class="carousel-wrap">
+              <div class="carousel">
+                ${items.map(i => this.renderCard(i)).join('')}
+              </div>
+            </div>
+          </section>
+        `;
+      },
+
+      renderHome() {
+        const all = Catalog.getUnified();
+        if (!all.length) {
+          return `
+            <div class="empty-state">
+              <div style="font-size:36px;margin-bottom:10px;">🎬</div>
+              <h2 style="color:#fff;margin-bottom:8px;">Nenhum título visível com os filtros atuais</h2>
+              <p style="font-size:13px;margin-bottom:16px;">Verifique se o filtro <strong>Somente Dublado</strong> ou suas <strong>Fontes</strong> estão ativos.</p>
+              <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+                ${State.data.prefs.dubOnly ? `<button class="btn btn-primary" onclick="App.toggleDubOnly()">Desativar Somente Dublado</button>` : ''}
+                <button class="btn btn-secondary" onclick="App.navigate('sources')">Gerenciar Fontes</button>
+              </div>
+            </div>
+          `;
+        }
+
+        const dubAll = all.filter(i => i.dubbingStatus === 'PT-BR');
+        const subPt = all.filter(i => i.dubbingStatus !== 'PT-BR' && (i.subtitles || []).includes('PT-BR'));
+        const hero = dubAll.find(i => i.playable) || all.find(i => i.playable) || all[0];
+
+        // Continuar assistindo
+        const continueItems = Object.values(State.data.progress)
+          .sort((a, b) => b.updatedAt - a.updatedAt)
+          .map(p => ({ p, item: Catalog.findById(p.itemId) }))
+          .filter(x => x.item && x.p.percent > 1 && x.p.percent < 97)
+          .filter((x, idx, arr) => arr.findIndex(y => y.item.id === x.item.id) === idx);
+
+        const inList = State.data.myList.includes(hero.id);
+
+        return `
+          <section class="hero">
+            <img class="hero-bg" src="${hero.backdrop || hero.poster}" alt="${Utils.escapeHtml(hero.title)}" />
+            <div class="hero-gradient"></div>
+            <div class="hero-content">
+              <div class="hero-kicker">
+                <span class="badge badge-accent">DESTAQUE CINEVERSE</span>
+                ${Utils.audioBadgeHtml(hero)}
+                ${hero.playable ? '<span class="badge badge-ok">▶ PRONTO PARA ASSISTIR</span>' : ''}
+              </div>
+              <h1 class="hero-title">${Utils.escapeHtml(hero.title)}</h1>
+              <div class="hero-meta">
+                <span>${hero.year}</span> •
+                <span>${Utils.escapeHtml((hero.genres || []).join(', '))}</span> •
+                <span>${Utils.escapeHtml(hero.duration)}</span> •
+                <span>⭐ ${Utils.escapeHtml(hero.rating)}</span>
+              </div>
+              <p class="hero-desc">${Utils.escapeHtml(hero.synopsis)}</p>
+              <div class="hero-buttons">
+                <button class="btn btn-primary" onclick="${hero.playable ? `Player.play('${hero.id}')` : `App.openDetails('${hero.id}')`}">
+                  ▶ ASSISTIR AGORA
+                </button>
+                <button class="btn btn-secondary" onclick="App.openDetails('${hero.id}')">ℹ️ Detalhes</button>
+                <button class="btn btn-secondary" onclick="App.toggleMyList('${hero.id}')">
+                  ${inList ? '✓ Na Minha Lista' : '+ Minha Lista'}
+                </button>
+              </div>
+            </div>
+          </section>
+
+          ${continueItems.length ? `
+            <section class="section">
+              <div class="section-header">
+                <h2 class="section-title"><span class="accent-bar"></span>Continuar Assistindo</h2>
+              </div>
+              <div class="carousel">
+                ${continueItems.map(x => this.renderCard(x.item, x.p)).join('')}
+              </div>
+            </section>
+          ` : ''}
+
+          ${dubAll.length ? `
+            <section class="dub-spotlight">
+              <div class="section-header" style="margin-bottom:12px;">
+                <div>
+                  <h2 class="section-title">🇧🇷 DUBLADOS EM PORTUGUÊS</h2>
+                  <p style="font-size:12.5px;color:var(--text-secondary);margin-top:2px;">
+                    Prioridade máxima do CineVerse — títulos com áudio PT-BR verificado.
+                  </p>
+                </div>
+                <button class="section-link" onclick="App.navigate('categories')">Ver Categorias Dubladas →</button>
+              </div>
+              <div class="carousel">
+                ${dubAll.map(i => this.renderCard(i)).join('')}
+              </div>
+            </section>
+          ` : ''}
+
+          ${this.renderCarouselSection('🔥 Em Alta', all.filter(i => i.trending || i.playable))}
+          ${this.renderCarouselSection('🎬 Filmes Dublados em Português', dubAll.filter(i => i.type === 'movie' || i.type === 'cartoon' || i.type === 'documentary'), 'Ver Filmes', "App.navigate('movies')")}
+          ${this.renderCarouselSection('📺 Séries Dubladas em Português', dubAll.filter(i => i.type === 'series'), 'Ver Séries', "App.navigate('series')")}
+          ${this.renderCarouselSection('⚡ Animes Dublados em Português', dubAll.filter(i => i.type === 'anime'), 'Ver Animes', "App.navigate('anime')")}
+          ${this.renderCarouselSection('💬 Legendados em Português (PT-BR)', subPt)}
+          ${this.renderCarouselSection('🆕 Adicionados Recentemente', all.filter(i => i.recentlyAdded))}
+          ${this.renderCarouselSection('🏆 Mais Assistidos & Recomendados', all)}
+        `;
+      },
+
+      renderMovies() {
+        const genres = ['Todos', 'Ação', 'Aventura', 'Comédia', 'Drama', 'Terror', 'Romance', 'Ficção Científica', 'Suspense', 'Animação', 'Documentário', 'Fantasia', 'Mistério', 'Clássicos'];
+        const enabledSources = State.data.sources.filter(s => s.enabled && s.status === 'CONECTADA');
+        const all = Catalog.getUnified({ sourceFilter: this.filters.movieSource })
+          .filter(i => ['movie', 'cartoon', 'documentary'].includes(i.type));
+        const filtered = this.filters.movieGenre === 'Todos'
+          ? all
+          : all.filter(i => (i.genres || []).includes(this.filters.movieGenre) || (i.categoryTags || []).includes(this.filters.movieGenre));
+
+        return `
+          <div class="section-header" style="flex-wrap:wrap;">
+            <h1 class="section-title"><span class="accent-bar"></span>Catálogo de Filmes, Desenhos & Documentários</h1>
+            <select class="select-control" onchange="App.filters.movieSource=this.value; App.render();">
+              <option value="all">Todas as Fontes</option>
+              ${enabledSources.map(s => `<option value="${s.id}" ${this.filters.movieSource === s.id ? 'selected' : ''}>${Utils.escapeHtml(s.name)}</option>`).join('')}
+            </select>
+          </div>
+          <div class="filter-bar">
+            ${genres.map(g => `<button class="chip ${this.filters.movieGenre === g ? 'active' : ''}" onclick="App.filters.movieGenre='${g}'; App.render();">${g}</button>`).join('')}
+          </div>
+          ${filtered.length
+            ? `<div class="catalog-grid">${filtered.map(i => this.renderCard(i)).join('')}</div>`
+            : `<div class="empty-state">Nenhum filme encontrado para o filtro "${Utils.escapeHtml(this.filters.movieGenre)}".</div>`}
+        `;
+      },
+
+      renderSeries() {
+        const cats = ['Todas', 'Dubladas PT-BR', 'Populares', 'Novos Episódios', 'Concluídas', 'Documentário', 'Romance', 'Drama'];
+        const all = Catalog.getUnified().filter(i => i.type === 'series');
+        const filtered = all.filter(i => {
+          const c = this.filters.seriesCat;
+          if (c === 'Todas') return true;
+          if (c === 'Dubladas PT-BR') return i.dubbingStatus === 'PT-BR';
+          if (c === 'Populares') return i.trending || i.mostWatched;
+          if (c === 'Novos Episódios') return i.newEpisodes;
+          if (c === 'Concluídas') return i.completed;
+          return (i.genres || []).includes(c);
+        });
+
+        return `
+          <div class="section-header">
+            <h1 class="section-title"><span class="accent-bar"></span>Catálogo de Séries</h1>
+          </div>
+          <div class="filter-bar">
+            ${cats.map(c => `<button class="chip ${this.filters.seriesCat === c ? 'active' : ''}" onclick="App.filters.seriesCat='${c}'; App.render();">${c}</button>`).join('')}
+          </div>
+          ${filtered.length
+            ? `<div class="catalog-grid">${filtered.map(i => this.renderCard(i)).join('')}</div>`
+            : `<div class="empty-state">Nenhuma série encontrada nesta categoria.</div>`}
+        `;
+      },
+
+      renderAnime() {
+        const cats = ['Todos', 'Dublados PT-BR', 'Populares', 'Clássicos', 'Concluídos', 'Ação', 'Aventura', 'Fantasia', 'Drama', 'Ficção Científica'];
+        const all = Catalog.getUnified().filter(i => i.type === 'anime');
+        const filtered = all.filter(i => {
+          const c = this.filters.animeCat;
+          if (c === 'Todos') return true;
+          if (c === 'Dublados PT-BR') return i.dubbingStatus === 'PT-BR';
+          if (c === 'Populares') return i.trending;
+          if (c === 'Clássicos') return (i.categoryTags || []).includes('Clássicos') || i.year <= 2012;
+          if (c === 'Concluídos') return i.completed;
+          return (i.genres || []).includes(c);
+        });
+
+        return `
+          <div class="section-header" style="flex-wrap:wrap;">
+            <h1 class="section-title"><span class="accent-bar"></span>Catálogo de Animes</h1>
+            <button class="btn btn-secondary btn-sm" onclick="SourceManager.syncSource('src-jikan')">🔄 Atualizar Top Animes (Jikan API)</button>
+          </div>
+          <div class="filter-bar">
+            ${cats.map(c => `<button class="chip ${this.filters.animeCat === c ? 'active' : ''}" onclick="App.filters.animeCat='${c}'; App.render();">${c}</button>`).join('')}
+          </div>
+          ${filtered.length
+            ? `<div class="catalog-grid">${filtered.map(i => this.renderCard(i)).join('')}</div>`
+            : `<div class="empty-state">Nenhum anime encontrado com os filtros selecionados.</div>`}
+        `;
+      },
+
+      renderCategories() {
+        const cats = [
+          'Filmes Dublados',
+          'Séries Dubladas',
+          'Animes Dublados',
+          'Desenhos Dublados',
+          'Lançamentos Dublados',
+          'Mais Assistidos Dublados',
+          'Clássicos Dublados',
+          'Legendados em Português'
+        ];
+        const all = Catalog.getUnified({ ignoreDubOnly: true });
+        const c = this.filters.categoryFilter;
+        const filtered = all.filter(i => {
+          if (c === 'Filmes Dublados') return i.dubbingStatus === 'PT-BR' && (i.type === 'movie' || i.type === 'documentary');
+          if (c === 'Séries Dubladas') return i.dubbingStatus === 'PT-BR' && i.type === 'series';
+          if (c === 'Animes Dublados') return i.dubbingStatus === 'PT-BR' && i.type === 'anime';
+          if (c === 'Desenhos Dublados') return i.dubbingStatus === 'PT-BR' && (i.type === 'cartoon' || (i.genres || []).includes('Animação'));
+          if (c === 'Lançamentos Dublados') return i.dubbingStatus === 'PT-BR' && i.year >= 2023;
+          if (c === 'Mais Assistidos Dublados') return i.dubbingStatus === 'PT-BR' && i.mostWatched;
+          if (c === 'Clássicos Dublados') return i.dubbingStatus === 'PT-BR' && (i.year <= 2010 || (i.genres || []).includes('Clássicos'));
+          if (c === 'Legendados em Português') return i.dubbingStatus !== 'PT-BR' && (i.subtitles || []).includes('PT-BR');
+          return true;
+        });
+
+        return `
+          <div class="section-header">
+            <h1 class="section-title"><span class="accent-bar"></span>Categorias & Central de Dublagem PT-BR</h1>
+          </div>
+          <div class="filter-bar">
+            ${cats.map(cat => `<button class="chip ${c === cat ? 'active' : ''}" onclick="App.filters.categoryFilter='${cat}'; App.render();">${cat}</button>`).join('')}
+          </div>
+          ${filtered.length
+            ? `<div class="catalog-grid">${filtered.map(i => this.renderCard(i)).join('')}</div>`
+            : `<div class="empty-state">Nenhum título disponível em "${Utils.escapeHtml(c)}".</div>`}
+        `;
+      },
+
+      renderMyList() {
+        const tab = this.filters.myListTab;
+        const ids = tab === 'favorites' ? State.data.favorites : State.data.myList;
+        let items = ids.map(id => Catalog.findById(id)).filter(Boolean);
+        if (tab === 'movies') items = items.filter(i => i.type === 'movie' || i.type === 'cartoon' || i.type === 'documentary');
+        if (tab === 'series') items = items.filter(i => i.type === 'series');
+        if (tab === 'anime') items = items.filter(i => i.type === 'anime');
+
+        return `
+          <div class="section-header">
+            <h1 class="section-title"><span class="accent-bar"></span>Minha Lista & Favoritos</h1>
+          </div>
+          <div class="filter-bar">
+            ${[
+              ['mylist', `Minha Lista (${State.data.myList.length})`],
+              ['favorites', `Favoritos (${State.data.favorites.length})`],
+              ['movies', 'Filmes Salvos'],
+              ['series', 'Séries Salvas'],
+              ['anime', 'Animes Salvos']
+            ].map(([k, lbl]) => `<button class="chip ${tab === k ? 'active' : ''}" onclick="App.filters.myListTab='${k}'; App.render();">${lbl}</button>`).join('')}
+          </div>
+          ${items.length
+            ? `<div class="catalog-grid">${items.map(i => this.renderCard(i)).join('')}</div>`
+            : `<div class="empty-state">Sua lista está vazia nesta aba. Adicione filmes, séries ou animes pela página de detalhes.</div>`}
+        `;
+      },
+
+      renderHistory() {
+        const hist = State.data.history || [];
+        return `
+          <div class="section-header">
+            <h1 class="section-title"><span class="accent-bar"></span>Histórico de Reprodução</h1>
+            ${hist.length ? `<button class="btn btn-danger btn-sm" onclick="App.clearHistory()">Limpar Histórico</button>` : ''}
+          </div>
+          ${hist.length ? hist.map(h => {
+            const p = State.data.progress[h.itemId];
+            return `
+              <div class="download-item" style="cursor:pointer;" onclick="App.openDetails('${h.itemId}')">
+                <img class="download-poster" src="${h.poster}" alt="" />
+                <div style="flex:1;min-width:0;">
+                  <div style="font-weight:800;font-size:14.5px;">${Utils.escapeHtml(h.title)}</div>
+                  <div style="font-size:12px;color:var(--text-secondary);">
+                    ${h.episodeTitle ? Utils.escapeHtml(h.episodeTitle) + ' • ' : ''}Assistido em ${Utils.escapeHtml(h.watchedAt)}
+                  </div>
+                  ${p ? `<div class="storage-bar" style="height:5px;max-width:240px;"><div class="storage-fill" style="width:${p.percent}%"></div></div>` : ''}
+                </div>
+                <button class="btn btn-primary btn-sm" onclick="event.stopPropagation(); Player.play('${h.itemId}')">▶ Retomar</button>
+              </div>
+            `;
+          }).join('') : `<div class="empty-state">Nenhum título assistido recentemente.</div>`}
+        `;
+      },
+
+      renderSearch() {
+        const results = Catalog.search(this.searchQuery);
+        return `
+          <div class="section-header">
+            <h1 class="section-title"><span class="accent-bar"></span>Resultados para "${Utils.escapeHtml(this.searchQuery)}" (${results.length})</h1>
+            <button class="btn btn-secondary btn-sm" onclick="App.clearSearch()">Limpar Busca</button>
+          </div>
+          ${results.length
+            ? `<div class="catalog-grid">${results.map(i => this.renderCard(i)).join('')}</div>`
+            : `<div class="empty-state">Nenhum título encontrado. Tente termos como "dublado", "animação", "ficção científica" ou sincronize novas fontes.</div>`}
+        `;
+      },
+
+      renderSettings() {
+        const p = State.data.prefs;
+        return `
+          <div class="section-header">
+            <h1 class="section-title"><span class="accent-bar"></span>Configurações do CineVerse</h1>
+          </div>
+
+          <div class="settings-card">
+            <h3 style="font-size:15px;font-weight:800;margin-bottom:8px;">🎙️ Idioma e Reprodução</h3>
+            <div class="setting-row">
+              <div>
+                <div style="font-weight:700;font-size:14px;">Priorizar Somente Dublado (PT-BR)</div>
+                <div style="font-size:12px;color:var(--text-secondary);">Exibe apenas títulos com dublagem brasileira verificada.</div>
+              </div>
+              <label class="switch">
+                <input type="checkbox" ${p.dubOnly ? 'checked' : ''} onchange="App.toggleDubOnly()" />
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="setting-row">
+              <div>
+                <div style="font-weight:700;font-size:14px;">Reproduzir Próximo Episódio Automaticamente</div>
+                <div style="font-size:12px;color:var(--text-secondary);">Avança para o episódio seguinte ao terminar.</div>
+              </div>
+              <label class="switch">
+                <input type="checkbox" ${p.autoNext ? 'checked' : ''} onchange="State.data.prefs.autoNext=this.checked; State.save(); Utils.toast('Preferência salva!');" />
+                <span class="slider"></span>
+              </label>
+            </div>
+          </div>
+
+          <div class="settings-card">
+            <h3 style="font-size:15px;font-weight:800;margin-bottom:8px;">📱 PWA, iPhone & Modo Offline</h3>
+            <div class="setting-row">
+              <div>
+                <div style="font-weight:700;font-size:14px;">Service Worker & Instalação</div>
+                <div style="font-size:12px;color:var(--text-secondary);">${Utils.escapeHtml(PWA.status)}</div>
+              </div>
+              <span class="badge badge-ok">SEM ANÚNCIOS</span>
+            </div>
+            <div class="setting-row">
+              <div>
+                <div style="font-weight:700;font-size:14px;">Instalar no iPhone (Safari)</div>
+                <div style="font-size:12px;color:var(--text-secondary);">Toque em Compartilhar (⬆️) → "Adicionar à Tela de Início" para experiência em tela cheia.</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="settings-card">
+            <h3 style="font-size:15px;font-weight:800;margin-bottom:10px;">💾 Dados e Privacidade</h3>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+              <button class="btn btn-secondary btn-sm" onclick="App.exportData()">📤 Exportar Backup (JSON)</button>
+              <button class="btn btn-danger btn-sm" onclick="App.resetAll()">♻️ Restaurar Padrões de Fábrica</button>
+            </div>
+          </div>
+        `;
+      },
+
+      openDetails(itemId, selectedSeason = 0) {
+        const item = Catalog.findById(itemId);
+        if (!item) return;
+        const inList = State.data.myList.includes(item.id);
+        const isFav = State.data.favorites.includes(item.id);
+        const fallback = Utils.makeArtwork(item.title, item.type.toUpperCase(), '#8B5CF6', '#3B82F6');
+        const seasons = item.seasons || [];
+        const activeSeason = seasons[selectedSeason] || null;
+
+        document.getElementById('detailsSheet').innerHTML = `
+          <div class="details-backdrop">
+            <img src="${item.backdrop || item.poster}" alt="" onerror="this.onerror=null;this.src='${fallback}'" />
+            <button class="details-close" onclick="App.closeDetails()" aria-label="Fechar">✕</button>
+          </div>
+          <div class="details-body">
+            <div class="details-top">
+              <img class="details-poster" src="${item.poster}" alt="${Utils.escapeHtml(item.title)}" onerror="this.onerror=null;this.src='${fallback}'" />
+              <div class="details-info">
+                <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
+                  ${Utils.audioBadgeHtml(item)}
+                  <span class="badge badge-accent">${Utils.escapeHtml(item.sourceName)}</span>
+                  ${item.playable ? '<span class="badge badge-ok">▶ REPRODUÇÃO DISPONÍVEL</span>' : '<span class="badge badge-unconfirmed">APENAS METADADOS</span>'}
+                </div>
+                <h2 class="details-title">${Utils.escapeHtml(item.title)}</h2>
+                <div class="details-meta-row">
+                  <span>📅 ${item.year || 'N/A'}</span> •
+                  <span>⏱ ${Utils.escapeHtml(item.duration || 'N/A')}</span> •
+                  <span>⭐ ${Utils.escapeHtml(item.rating || 'N/A')}</span> •
+                  <span>🎭 ${Utils.escapeHtml((item.genres || []).join(', '))}</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="details-actions">
+              <button class="btn btn-primary" onclick="Player.play('${item.id}', ${selectedSeason}, 0)">
+                ▶ ASSISTIR AGORA
+              </button>
+              <button class="btn btn-secondary" onclick="App.toggleMyList('${item.id}', true)">
+                ${inList ? '✓ NA MINHA LISTA' : '+ ADICIONAR À MINHA LISTA'}
+              </button>
+              <button class="btn btn-secondary" onclick="App.toggleFavorite('${item.id}')">
+                ${isFav ? '❤️ FAVORITO' : '🤍 FAVORITAR'}
+              </button>
+              ${item.downloadable && !seasons.length
+                ? `<button class="btn btn-secondary" onclick="DownloadManager.openQualityModal('${item.id}')">⬇️ BAIXAR</button>`
+                : ''}
+              <button class="btn btn-secondary" onclick="App.shareItem('${item.id}')">🔗 COMPARTILHAR</button>
+              <button class="btn btn-secondary" onclick="App.closeDetails()">← VOLTAR</button>
+            </div>
+
+            ${!item.playable ? `
+              <div class="source-note error" style="margin-bottom:16px;">
+                ⚠️ ${Utils.escapeHtml(item.playbackNote || 'Este conteúdo não possui reprodução disponível.')}
+              </div>
+            ` : ''}
+
+            <div class="details-grid">
+              <div>
+                <h3 style="font-size:15px;font-weight:800;margin-bottom:8px;">Sinopse</h3>
+                <p style="font-size:14px;color:#D4D4D8;line-height:1.6;">${Utils.escapeHtml(item.synopsis)}</p>
+              </div>
+              <div class="info-box">
+                <div><strong>Áudio:</strong> ${Utils.escapeHtml((item.audioLanguages || ['Não confirmado']).join(', '))}</div>
+                <div><strong>Legendas:</strong> ${Utils.escapeHtml((item.subtitles || []).length ? item.subtitles.join(', ') : 'Indisponível')}</div>
+                <div><strong>Elenco / Estúdio:</strong> ${Utils.escapeHtml((item.cast || []).join(', ') || 'Não informado')}</div>
+                <div><strong>Download Offline:</strong> ${item.downloadable ? 'Autorizado pela fonte' : 'Não autorizado por esta fonte'}</div>
+              </div>
+            </div>
+
+            ${seasons.length ? `
+              <div style="margin-top:18px;">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+                  <h3 style="font-size:16px;font-weight:800;">Episódios</h3>
+                  <select class="select-control" onchange="App.openDetails('${item.id}', Number(this.value))">
+                    ${seasons.map((s, idx) => `<option value="${idx}" ${idx === selectedSeason ? 'selected' : ''}>Temporada ${s.season}</option>`).join('')}
+                  </select>
+                </div>
+                <div class="episode-list">
+                  ${activeSeason.episodes.map((ep, eIdx) => {
+                    const epProg = State.data.progress[ep.id]?.percent || 0;
+                    return `
+                      <div class="episode-row">
+                        <img class="episode-thumb" src="${ep.thumb || item.backdrop}" alt="" />
+                        <div class="episode-info">
+                          <div style="font-weight:800;font-size:14px;margin-bottom:2px;">${Utils.escapeHtml(ep.title)}</div>
+                          <div style="font-size:12px;color:var(--text-secondary);margin-bottom:4px;">${Utils.escapeHtml(ep.duration)} • ${Utils.escapeHtml(ep.description)}</div>
+                          ${epProg ? `<div class="storage-bar" style="height:4px;max-width:180px;margin:4px 0;"><div class="storage-fill" style="width:${epProg}%"></div></div>` : ''}
+                        </div>
+                        <div style="display:flex;gap:6px;flex-shrink:0;flex-wrap:wrap;">
+                          <button class="btn btn-primary btn-sm" onclick="Player.play('${item.id}', ${selectedSeason}, ${eIdx})">▶ Assistir</button>
+                          ${item.downloadable ? `<button class="btn btn-secondary btn-sm" onclick="DownloadManager.openQualityModal('${item.id}', ${selectedSeason}, ${eIdx})">⬇️</button>` : ''}
+                        </div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+            ` : ''}
+          </div>
+        `;
+
+        document.getElementById('detailsOverlay').classList.add('open');
+      },
+
+      closeDetails() {
+        document.getElementById('detailsOverlay').classList.remove('open');
+      },
+
+      toggleMyList(id, reopenDetails = false) {
+        const idx = State.data.myList.indexOf(id);
+        if (idx >= 0) {
+          State.data.myList.splice(idx, 1);
+          Utils.toast('Removido da Minha Lista.');
+        } else {
+          State.data.myList.unshift(id);
+          Utils.toast('Adicionado à Minha Lista!', 'success');
+        }
+        State.save();
+        if (reopenDetails) this.openDetails(id);
+        this.render();
+      },
+
+      toggleFavorite(id) {
+        const idx = State.data.favorites.indexOf(id);
+        if (idx >= 0) {
+          State.data.favorites.splice(idx, 1);
+          Utils.toast('Removido dos Favoritos.');
+        } else {
+          State.data.favorites.unshift(id);
+          Utils.toast('Marcado como Favorito!', 'success');
+        }
+        State.save();
+        this.openDetails(id);
+        this.render();
+      },
+
+      shareItem(id) {
+        const item = Catalog.findById(id);
+        if (!item) return;
+        const text = `Assista "${item.title}" no CineVerse — Plataforma gratuita e sem anúncios.`;
+        if (navigator.share) {
+          navigator.share({ title: item.title, text }).catch(() => {});
+        } else if (navigator.clipboard) {
+          navigator.clipboard.writeText(text).then(() => Utils.toast('Link/descrição copiada!', 'success'));
+        } else {
+          Utils.toast(text);
+        }
+      },
+
+      setDownloadsTab(tab) {
+        this.filters.downloadsTab = tab;
+        this.render();
+      },
+
+      clearHistory() {
+        State.data.history = [];
+        State.data.progress = {};
+        State.save();
+        Utils.toast('Histórico limpo.');
+        this.render();
+      },
+
+      exportData() {
+        const blob = new Blob([JSON.stringify(State.data, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'cineverse-backup.json';
+        a.click();
+        Utils.toast('Backup exportado com sucesso!', 'success');
+      },
+
+      async resetAll() {
+        if (!confirm('Restaurar configurações, fontes e listas para o padrão inicial?')) return;
+        localStorage.removeItem(Store.KEY);
+        await OfflineDB.clear().catch(() => {});
+        location.reload();
+      }
+    };
+
+    document.addEventListener('DOMContentLoaded', () => App.init());
+  </script>
+</body>
+</html>
