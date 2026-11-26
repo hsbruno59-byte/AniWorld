@@ -1,0 +1,50 @@
+name: Gerar IPA
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build-ios:
+    runs-on: macos-latest
+    steps:
+      - name: Baixar arquivos
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Criar projeto iOS com Capacitor
+        run: |
+          npm init -y
+          npm install @capacitor/core @capacitor/cli @capacitor/ios
+          npx cap init "MeuApp" "com.meuapp.ios" --web-dir=www
+          npx cap add ios --packagemanager SPM
+          npx cap sync ios
+
+      - name: Compilar app sem assinatura
+        run: |
+          xcodebuild \
+            -project ios/App/App.xcodeproj \
+            -scheme App \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build
+
+      - name: Empacotar IPA
+        run: |
+          mkdir -p Payload
+          cp -r build/Build/Products/Release-iphoneos/App.app Payload/
+          zip -r MeuApp.ipa Payload
+
+      - name: Enviar IPA para download
+        uses: actions/upload-artifact@v4
+        with:
+          name: MeuApp-IPA
+          path: MeuApp.ipa
