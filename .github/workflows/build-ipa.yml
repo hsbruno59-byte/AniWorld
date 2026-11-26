@@ -11,6 +11,11 @@ jobs:
       - name: Baixar arquivos
         uses: actions/checkout@v4
 
+      - name: Preparar pasta www
+        run: |
+          mkdir -p www
+          cp index.html www/index.html
+
       - name: Configurar Node.js
         uses: actions/setup-node@v4
         with:
@@ -19,32 +24,45 @@ jobs:
       - name: Criar projeto iOS com Capacitor
         run: |
           npm init -y
-          npm install @capacitor/core @capacitor/cli @capacitor/ios
-          npx cap init "MeuApp" "com.meuapp.ios" --web-dir=www
-          npx cap add ios --packagemanager SPM
+          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/ios@6
+          npx cap init "AniWorld" "com.aniworld.app" --web-dir=www
+          npx cap add ios
           npx cap sync ios
 
       - name: Compilar app sem assinatura
         run: |
-          xcodebuild \
-            -project ios/App/App.xcodeproj \
-            -scheme App \
-            -configuration Release \
-            -destination 'generic/platform=iOS' \
-            -derivedDataPath build \
-            CODE_SIGNING_ALLOWED=NO \
-            CODE_SIGNING_REQUIRED=NO \
-            CODE_SIGN_IDENTITY="" \
-            build
+          if [ -d "ios/App/App.xcworkspace" ]; then
+            xcodebuild \
+              -workspace ios/App/App.xcworkspace \
+              -scheme App \
+              -configuration Release \
+              -destination 'generic/platform=iOS' \
+              -derivedDataPath build \
+              CODE_SIGNING_ALLOWED=NO \
+              CODE_SIGNING_REQUIRED=NO \
+              CODE_SIGN_IDENTITY="" \
+              build
+          else
+            xcodebuild \
+              -project ios/App/App.xcodeproj \
+              -scheme App \
+              -configuration Release \
+              -destination 'generic/platform=iOS' \
+              -derivedDataPath build \
+              CODE_SIGNING_ALLOWED=NO \
+              CODE_SIGNING_REQUIRED=NO \
+              CODE_SIGN_IDENTITY="" \
+              build
+          fi
 
       - name: Empacotar IPA
         run: |
           mkdir -p Payload
           cp -r build/Build/Products/Release-iphoneos/App.app Payload/
-          zip -r MeuApp.ipa Payload
+          zip -r AniWorld.ipa Payload
 
       - name: Enviar IPA para download
         uses: actions/upload-artifact@v4
         with:
-          name: MeuApp-IPA
-          path: MeuApp.ipa
+          name: AniWorld-IPA
+          path: AniWorld.ipa
